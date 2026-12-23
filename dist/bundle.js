@@ -865,6 +865,167 @@ var VOCAB_SPOTS = [
     colliderRadius: 0.56,
     zone: "christmas",
     presentColor: "red"
+  },
+  // ===== LEVEL 6: WINTER WONDERLAND (10 Outdoor Nighttime Winter words) =====
+  {
+    id: "winter_santa",
+    level: 6,
+    env: "winter",
+    modelName: "Winter_santa",
+    icon: "\u{1F385}",
+    germanHint: "Weihnachtsmann",
+    clue: "The jolly bearded gift-giver in a bright red suit and hat!",
+    acceptedWords: ["santa", "santa claus", "father christmas"],
+    displayWord: "santa",
+    position: [-4.4, 0, -2],
+    rotationY: 0.65,
+    peekOffset: [0, 0, 0],
+    colliderRadius: 0.65,
+    zone: "winter"
+  },
+  {
+    id: "winter_angel",
+    level: 6,
+    env: "winter",
+    modelName: "Winter_angel",
+    icon: "\u{1F47C}",
+    germanHint: "Christkind",
+    clue: "A radiant heavenly messenger with glowing golden wings and a halo!",
+    acceptedWords: ["angel", "christkind"],
+    displayWord: "angel",
+    position: [4.4, 0, -2],
+    rotationY: -0.65,
+    peekOffset: [0, 0, 0],
+    colliderRadius: 0.62,
+    zone: "winter"
+  },
+  {
+    id: "winter_presents",
+    level: 6,
+    env: "winter",
+    modelName: "Winter_presents",
+    icon: "\u{1F381}",
+    germanHint: "Geschenke",
+    clue: "Colorful wrapped gift boxes tied with shiny holiday ribbons!",
+    acceptedWords: ["presents", "present", "gifts", "gift"],
+    displayWord: "presents",
+    position: [-2.6, 0, 2.2],
+    rotationY: 0.35,
+    peekOffset: [0, 0, 0],
+    colliderRadius: 0.72,
+    zone: "winter"
+  },
+  {
+    id: "winter_snow",
+    level: 6,
+    env: "winter",
+    modelName: "Winter_snow",
+    icon: "\u2744\uFE0F",
+    germanHint: "Schnee",
+    clue: "Soft white winter flakes and sparkling frosty drifts on the ground!",
+    acceptedWords: ["snow", "snowflake"],
+    displayWord: "snow",
+    position: [2.8, 0, 2.6],
+    rotationY: -0.35,
+    peekOffset: [0, 0, 0],
+    colliderRadius: 0.78,
+    zone: "winter"
+  },
+  {
+    id: "winter_snowman",
+    level: 6,
+    env: "winter",
+    modelName: "Winter_snowman",
+    icon: "\u26C4",
+    germanHint: "Schneemann",
+    clue: "A cheerful winter friend built from three snowballs with a carrot nose and top hat!",
+    acceptedWords: ["snowman"],
+    displayWord: "snowman",
+    position: [-5.8, 0, 2.6],
+    rotationY: 0.95,
+    peekOffset: [0, 0, 0],
+    colliderRadius: 0.65,
+    zone: "winter"
+  },
+  {
+    id: "winter_sleigh",
+    level: 6,
+    env: "winter",
+    modelName: "Winter_sleigh",
+    icon: "\u{1F6F7}",
+    germanHint: "Schlitten",
+    clue: "An ornate red and gold winter vehicle with curved runners that glides over snow!",
+    acceptedWords: ["sleigh", "sled"],
+    displayWord: "sleigh",
+    position: [-3.8, 0, -6.2],
+    rotationY: 0.55,
+    peekOffset: [0, 0, 0],
+    colliderRadius: 0.95,
+    zone: "winter"
+  },
+  {
+    id: "winter_reindeer",
+    level: 6,
+    env: "winter",
+    modelName: "Winter_reindeer",
+    icon: "\u{1F98C}",
+    germanHint: "Rentier",
+    clue: "A friendly brown winter deer with branched antlers and a glowing red nose!",
+    acceptedWords: ["reindeer"],
+    displayWord: "reindeer",
+    position: [3.8, 0, -6.2],
+    rotationY: -0.55,
+    peekOffset: [0, 0, 0],
+    colliderRadius: 0.78,
+    zone: "winter"
+  },
+  {
+    id: "winter_tree",
+    level: 6,
+    env: "winter",
+    modelName: "Winter_tree",
+    icon: "\u{1F384}",
+    germanHint: "Weihnachtsbaum",
+    clue: "A tall evergreen pine decorated with glowing colorful lights and a star on top!",
+    acceptedWords: ["tree", "christmas tree"],
+    displayWord: "tree",
+    position: [0, 0, -4.6],
+    rotationY: 0,
+    peekOffset: [0, 0, 0],
+    colliderRadius: 1.15,
+    zone: "winter"
+  },
+  {
+    id: "winter_star",
+    level: 6,
+    env: "winter",
+    modelName: "Winter_star",
+    icon: "\u2B50",
+    germanHint: "Stern",
+    clue: "A gleaming golden five-pointed light shining brightly in the winter night!",
+    acceptedWords: ["star"],
+    displayWord: "star",
+    position: [0, 0, -9.2],
+    rotationY: 0,
+    peekOffset: [0, 0, 0],
+    colliderRadius: 0.72,
+    zone: "winter"
+  },
+  {
+    id: "winter_bell",
+    level: 6,
+    env: "winter",
+    modelName: "Winter_bell",
+    icon: "\u{1F514}",
+    germanHint: "Glocke",
+    clue: "A gleaming golden instrument with a red bow that rings out festive chimes!",
+    acceptedWords: ["bell"],
+    displayWord: "bell",
+    position: [5.8, 0, 2.4],
+    rotationY: -0.95,
+    peekOffset: [0, 0, 0],
+    colliderRadius: 0.65,
+    zone: "winter"
   }
 ];
 var SHOP_ITEMS = [
@@ -1096,6 +1257,116 @@ var SHOP_ITEMS = [
     castleModelName: "Decor_castle_statues",
     castlePosition: [2.5, 0, -3.5],
     castleRotationY: -0.35
+  },
+  // Trophy Hall Luxury Items & Trophies (9 high-value treasures displayed on illuminated pedestals!)
+  {
+    id: "trophy_dragon_egg",
+    category: "trophy",
+    name: "Emerald Dragon Egg",
+    icon: "\u{1F95A}",
+    price: 95,
+    description: "A faceted shimmering emerald dragon egg cradled in sculpted golden claws!",
+    trophyModelName: "Trophy_dragon_egg",
+    trophyPosition: [3.6, 0, 2.8],
+    trophyRotationY: -0.45,
+    trophyScale: 0.96
+  },
+  {
+    id: "trophy_starlight_telescope",
+    category: "trophy",
+    name: "Starlight Telescope",
+    icon: "\u{1F52D}",
+    price: 130,
+    description: "A polished brass & mahogany observatory telescope with a glowing sapphire lens!",
+    trophyModelName: "Trophy_starlight_telescope",
+    trophyPosition: [-3.6, 0, 2.8],
+    trophyRotationY: 0.55,
+    trophyScale: 0.96
+  },
+  {
+    id: "trophy_diamond_owl",
+    category: "trophy",
+    name: "Diamond Owl Statue",
+    icon: "\u{1F989}",
+    price: 160,
+    description: "A sparkling faceted crystal owl with glowing sapphire eyes and a golden crown!",
+    trophyModelName: "Trophy_diamond_owl",
+    trophyPosition: [-6.4, 0, 1.4],
+    trophyRotationY: 0.92,
+    trophyScale: 1
+  },
+  {
+    id: "trophy_phoenix_feather",
+    category: "trophy",
+    name: "Phoenix Feather Jar",
+    icon: "\u{1FAB6}",
+    price: 180,
+    description: "A radiant fiery-gold phoenix feather levitating inside a golden filigree bell jar!",
+    trophyModelName: "Trophy_phoenix_feather",
+    trophyPosition: [6.4, 0, 1.4],
+    trophyRotationY: -0.92,
+    trophyScale: 0.98
+  },
+  {
+    id: "trophy_grand_harp",
+    category: "trophy",
+    name: "Enchanted Grand Harp",
+    icon: "\u{1F3BB}",
+    price: 200,
+    description: "A tall gilded concert harp with curved mahogany soundboard and glowing strings!",
+    trophyModelName: "Trophy_grand_harp",
+    trophyPosition: [6.4, 0, -2.2],
+    trophyRotationY: -0.68,
+    trophyScale: 0.98
+  },
+  {
+    id: "trophy_ancient_grimoire",
+    category: "trophy",
+    name: "Ancient Spellbook",
+    icon: "\u{1F4D6}",
+    price: 220,
+    description: "An ornate dark-oak lectern with a floating open grimoire and orbiting arcane crystal!",
+    trophyModelName: "Trophy_ancient_grimoire",
+    trophyPosition: [3.8, 0, -4.1],
+    trophyRotationY: -0.32,
+    trophyScale: 0.96
+  },
+  {
+    id: "trophy_crystal_orrery",
+    category: "trophy",
+    name: "Crystal Orrery",
+    icon: "\u{1FA90}",
+    price: 240,
+    description: "Spinning brass celestial rings with a blazing golden sun and orbiting jewel planets!",
+    trophyModelName: "Trophy_crystal_orrery",
+    trophyPosition: [-3.8, 0, -4.1],
+    trophyRotationY: 0.32,
+    trophyScale: 0.96
+  },
+  {
+    id: "trophy_royal_crown",
+    category: "trophy",
+    name: "Royal Crown Display",
+    icon: "\u{1F451}",
+    price: 260,
+    description: "A jeweled imperial gold crown resting on a crimson velvet cushion under golden arches!",
+    trophyModelName: "Trophy_royal_crown",
+    trophyPosition: [-6.4, 0, -2.2],
+    trophyRotationY: 0.68,
+    trophyScale: 1.04
+  },
+  {
+    id: "trophy_golden_witch",
+    category: "trophy",
+    name: "Golden Witch Trophy",
+    icon: "\u{1F3C6}",
+    price: 300,
+    description: "The ultimate grand champion chalice crowned with a golden witch hat and starlight gem!",
+    trophyModelName: "Trophy_golden_witch",
+    trophyPosition: [0, 0, -2.8],
+    trophyRotationY: 0,
+    trophyScale: 1.15,
+    trophyElevated: true
   }
 ];
 var MARKET_STALLS = [
@@ -1106,9 +1377,9 @@ var MARKET_STALLS = [
     signText: "SELL MONSTERS",
     icon: "\u{1F47E}",
     subtitle: "Trade your caught monsters for shiny gold coins!",
-    position: [-6.2, 0, -1.35],
-    rotationY: 0.56,
-    interactOffset: [0.85, 0, 1.4],
+    position: [-6.8, 0, -0.8],
+    rotationY: 0.78,
+    interactOffset: [1.15, 0, 1.15],
     colliderRadius: 1.42,
     accentColor: 3724191
   },
@@ -1119,9 +1390,9 @@ var MARKET_STALLS = [
     signText: "HOME FURNITURE",
     icon: "\u{1F6CB}\uFE0F",
     subtitle: "Enchant and upgrade the cozy furniture in your witch home!",
-    position: [-3.35, 0, -4.1],
-    rotationY: 0.24,
-    interactOffset: [0.35, 0, 1.6],
+    position: [-4.9, 0, -3.7],
+    rotationY: 0.42,
+    interactOffset: [0.65, 0, 1.48],
     colliderRadius: 1.42,
     accentColor: 10312959
   },
@@ -1132,9 +1403,9 @@ var MARKET_STALLS = [
     signText: "GARDEN FURNITURE",
     icon: "\u{1F33B}",
     subtitle: "Outdoor blooms, benches, lanterns & fountains for your terrace!",
-    position: [0, 0, -4.85],
-    rotationY: 0,
-    interactOffset: [0, 0, 1.65],
+    position: [-1.75, 0, -4.85],
+    rotationY: 0.14,
+    interactOffset: [0.22, 0, 1.62],
     colliderRadius: 1.42,
     accentColor: 16742473
   },
@@ -1145,9 +1416,9 @@ var MARKET_STALLS = [
     signText: "SCHOOL DECOR",
     icon: "\u{1F3EB}",
     subtitle: "Magical classroom plants, garlands, posters & trophies!",
-    position: [3.35, 0, -4.1],
-    rotationY: -0.24,
-    interactOffset: [-0.35, 0, 1.6],
+    position: [1.75, 0, -4.85],
+    rotationY: -0.14,
+    interactOffset: [-0.22, 0, 1.62],
     colliderRadius: 1.42,
     accentColor: 5089023
   },
@@ -1158,11 +1429,24 @@ var MARKET_STALLS = [
     signText: "CASTLE UPGRADES",
     icon: "\u{1F3F0}",
     subtitle: "Crystal chandeliers, royal fountains, rainbow banners & golden statues!",
-    position: [6.2, 0, -1.35],
-    rotationY: -0.56,
-    interactOffset: [-0.85, 0, 1.4],
+    position: [4.9, 0, -3.7],
+    rotationY: -0.42,
+    interactOffset: [-0.65, 0, 1.48],
     colliderRadius: 1.42,
     accentColor: 16173401
+  },
+  {
+    id: "trophy",
+    modelName: "Market_stall_trophy",
+    title: "Trophy & Luxury",
+    signText: "TROPHY HALL",
+    icon: "\u{1F3C6}",
+    subtitle: "Precious trophies & magical treasures displayed in your illuminated Trophy Hall!",
+    position: [6.8, 0, -0.8],
+    rotationY: -0.78,
+    interactOffset: [-1.15, 0, 1.15],
+    colliderRadius: 1.42,
+    accentColor: 16766794
   }
 ];
 
@@ -1175,6 +1459,7 @@ var DEFAULT_SAVE = {
   currentLevel: 1,
   caughtMonsters: [],
   masteredWords: [],
+  winterLearnedWords: [],
   ownedShopItems: [],
   royalReportsClaimed: [],
   totalCaught: 0,
@@ -1188,9 +1473,10 @@ function sanitizeSave(raw) {
   return {
     schemaVersion: 1,
     coins: typeof r.coins === "number" && Number.isFinite(r.coins) && r.coins >= 0 ? Math.floor(r.coins) : 0,
-    currentLevel: typeof r.currentLevel === "number" && Number.isFinite(r.currentLevel) && r.currentLevel >= 1 ? Math.min(5, Math.floor(r.currentLevel)) : 1,
+    currentLevel: typeof r.currentLevel === "number" && Number.isFinite(r.currentLevel) && r.currentLevel >= 1 ? Math.min(6, Math.floor(r.currentLevel)) : 1,
     caughtMonsters: Array.isArray(r.caughtMonsters) ? r.caughtMonsters : [],
     masteredWords: Array.isArray(r.masteredWords) ? r.masteredWords : [],
+    winterLearnedWords: Array.isArray(r.winterLearnedWords) ? r.winterLearnedWords.filter((x) => typeof x === "string") : [],
     ownedShopItems: Array.isArray(r.ownedShopItems) ? r.ownedShopItems : [],
     royalReportsClaimed: Array.isArray(r.royalReportsClaimed) ? r.royalReportsClaimed.filter((x) => typeof x === "string") : [],
     totalCaught: typeof r.totalCaught === "number" && Number.isFinite(r.totalCaught) && r.totalCaught >= 0 ? Math.floor(r.totalCaught) : 0,
@@ -1332,7 +1618,7 @@ function findSpotIndexForCaughtWord(caughtFromWord) {
 function encodeSaveCode(save) {
   const bytes = [];
   bytes.push(4);
-  const levelClamped = Math.max(1, Math.min(5, Math.floor(save.currentLevel || 1)));
+  const levelClamped = Math.max(1, Math.min(6, Math.floor(save.currentLevel || 1)));
   bytes.push(levelClamped & 7 | (save.muted ? 8 : 0));
   writeVarUint(bytes, save.coins || 0);
   writeVarUint(bytes, save.totalCaught || 0);
@@ -1391,7 +1677,7 @@ function decodeSaveCode(rawInput) {
   const version = bytes[offset.i++];
   if (version !== 1 && version !== 2 && version !== 3 && version !== 4) return null;
   const flags = bytes[offset.i++];
-  const currentLevel = Math.max(1, Math.min(5, flags & 7));
+  const currentLevel = Math.max(1, Math.min(6, flags & 7));
   const muted = (flags & 8) !== 0;
   const coins = readVarUint(bytes, offset);
   const totalCaught = readVarUint(bytes, offset);
@@ -1466,6 +1752,7 @@ function decodeSaveCode(rawInput) {
     currentLevel,
     caughtMonsters,
     masteredWords,
+    winterLearnedWords: masteredWords.filter((id) => id.startsWith("winter_")),
     ownedShopItems,
     royalReportsClaimed,
     totalCaught: Math.max(totalCaught, caughtMonsters.length),
@@ -2348,6 +2635,13 @@ var AudioManager = class {
   lastMonsterAppearTime = -1;
   lastMonsterVariant = /* @__PURE__ */ new Map();
   lastMonsterSfx = null;
+  snowStepLeft = false;
+  winterSfxCounts = {
+    snow_footstep: 0,
+    winter_sparkle: 0,
+    winter_glow: 0
+  };
+  lastWinterSfx = null;
   bgmDuckTimer = null;
   bgmBaseGain = 0.72;
   // Multi-instrument procedural WebAudio BGM scheduler
@@ -2360,6 +2654,18 @@ var AudioManager = class {
   christmasBgmSource = null;
   christmasBgmGain = null;
   christmasBgmVolume = 0.46;
+  // Atmospheric nighttime Winter Wonderland BGM track (assets/audio/bgm_winter.mp3)
+  winterBgmBuffer = null;
+  winterBgmLoading = false;
+  winterBgmSource = null;
+  winterBgmGain = null;
+  winterBgmVolume = 0.48;
+  // Regal sparkling Trophy Hall BGM track (assets/audio/bgm_trophy.mp3)
+  trophyBgmBuffer = null;
+  trophyBgmLoading = false;
+  trophyBgmSource = null;
+  trophyBgmGain = null;
+  trophyBgmVolume = 0.5;
   // English TTS voice cache
   ttsVoice = null;
   constructor(initialMuted = false) {
@@ -2379,6 +2685,12 @@ var AudioManager = class {
   }
   getLastMonsterSfx() {
     return this.lastMonsterSfx ? { ...this.lastMonsterSfx } : null;
+  }
+  getWinterSfxDebug() {
+    return {
+      last: this.lastWinterSfx ? { ...this.lastWinterSfx } : null,
+      counts: { ...this.winterSfxCounts }
+    };
   }
   initSpeechVoices() {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -2465,6 +2777,8 @@ var AudioManager = class {
       this.loadingStarted = true;
       void this.preloadSfx();
       void this.preloadChristmasBgm();
+      void this.preloadWinterBgm();
+      void this.preloadTrophyBgm();
     }
   }
   duckBgm(durationSec, duckLevel = 0.42) {
@@ -2540,7 +2854,7 @@ var AudioManager = class {
   }
   setMusicTheme(theme) {
     if (this.musicTheme === theme) {
-      if (this.unlocked && !this.muted && this.synthBgmTimer === null && this.christmasBgmSource === null) {
+      if (this.unlocked && !this.muted && this.synthBgmTimer === null && this.christmasBgmSource === null && this.winterBgmSource === null && this.trophyBgmSource === null) {
         this.startBgm();
       }
       return;
@@ -2551,6 +2865,12 @@ var AudioManager = class {
     if (theme === "christmas" && this.ctx && !this.christmasBgmBuffer) {
       void this.preloadChristmasBgm();
     }
+    if (theme === "winter" && this.ctx && !this.winterBgmBuffer) {
+      void this.preloadWinterBgm();
+    }
+    if (theme === "trophy" && this.ctx && !this.trophyBgmBuffer) {
+      void this.preloadTrophyBgm();
+    }
     if (this.unlocked && !this.muted) {
       this.startBgm();
     }
@@ -2559,14 +2879,16 @@ var AudioManager = class {
     return this.musicTheme;
   }
   getBgmState() {
-    const mode = this.christmasBgmSource !== null ? "christmas_track" : this.synthBgmTimer !== null ? "synth" : "stopped";
+    const mode = this.christmasBgmSource !== null ? "christmas_track" : this.winterBgmSource !== null ? "winter_track" : this.trophyBgmSource !== null ? "trophy_track" : this.synthBgmTimer !== null ? "synth" : "stopped";
     return {
       theme: this.musicTheme,
       unlocked: this.isUnlocked(),
       muted: this.muted,
       playing: mode !== "stopped" && !this.muted && this.isUnlocked(),
       mode,
-      christmasLoaded: this.christmasBgmBuffer !== null
+      christmasLoaded: this.christmasBgmBuffer !== null,
+      winterLoaded: this.winterBgmBuffer !== null,
+      trophyLoaded: this.trophyBgmBuffer !== null
     };
   }
   async preloadChristmasBgm() {
@@ -2588,8 +2910,94 @@ var AudioManager = class {
       this.christmasBgmLoading = false;
     }
   }
+  async preloadWinterBgm() {
+    if (!this.ctx || this.winterBgmBuffer || this.winterBgmLoading) return;
+    this.winterBgmLoading = true;
+    try {
+      const res = await fetch("assets/audio/bgm_winter.mp3");
+      if (!res.ok) return;
+      const arr = await res.arrayBuffer();
+      if (!this.ctx) return;
+      const decoded = await this.ctx.decodeAudioData(arr);
+      this.winterBgmBuffer = decoded;
+      if (this.musicTheme === "winter" && this.unlocked && !this.muted) {
+        this.stopBgm();
+        this.startBgm();
+      }
+    } catch {
+    } finally {
+      this.winterBgmLoading = false;
+    }
+  }
+  async preloadTrophyBgm() {
+    if (!this.ctx || this.trophyBgmBuffer || this.trophyBgmLoading) return;
+    this.trophyBgmLoading = true;
+    try {
+      const res = await fetch("assets/audio/bgm_trophy.mp3");
+      if (!res.ok) return;
+      const arr = await res.arrayBuffer();
+      if (!this.ctx) return;
+      const decoded = await this.ctx.decodeAudioData(arr);
+      this.trophyBgmBuffer = decoded;
+      if (this.musicTheme === "trophy" && this.unlocked && !this.muted) {
+        this.stopBgm();
+        this.startBgm();
+      }
+    } catch {
+    } finally {
+      this.trophyBgmLoading = false;
+    }
+  }
   startBgm() {
     if (this.muted || !this.ctx || !this.bgmGain) return;
+    if (this.musicTheme === "trophy") {
+      if (this.trophyBgmBuffer) {
+        if (this.trophyBgmSource !== null) return;
+        if (this.synthBgmTimer !== null) {
+          window.clearInterval(this.synthBgmTimer);
+          this.synthBgmTimer = null;
+        }
+        const ctx = this.ctx;
+        const src = ctx.createBufferSource();
+        src.buffer = this.trophyBgmBuffer;
+        src.loop = true;
+        const gain = ctx.createGain();
+        const now = ctx.currentTime;
+        gain.gain.setValueAtTime(1e-3, now);
+        gain.gain.linearRampToValueAtTime(this.trophyBgmVolume, now + 0.5);
+        src.connect(gain);
+        gain.connect(this.bgmGain);
+        src.start(0);
+        this.trophyBgmSource = src;
+        this.trophyBgmGain = gain;
+        return;
+      }
+      void this.preloadTrophyBgm();
+    }
+    if (this.musicTheme === "winter") {
+      if (this.winterBgmBuffer) {
+        if (this.winterBgmSource !== null) return;
+        if (this.synthBgmTimer !== null) {
+          window.clearInterval(this.synthBgmTimer);
+          this.synthBgmTimer = null;
+        }
+        const ctx = this.ctx;
+        const src = ctx.createBufferSource();
+        src.buffer = this.winterBgmBuffer;
+        src.loop = true;
+        const gain = ctx.createGain();
+        const now = ctx.currentTime;
+        gain.gain.setValueAtTime(1e-3, now);
+        gain.gain.linearRampToValueAtTime(this.winterBgmVolume, now + 0.55);
+        src.connect(gain);
+        gain.connect(this.bgmGain);
+        src.start(0);
+        this.winterBgmSource = src;
+        this.winterBgmGain = gain;
+        return;
+      }
+      void this.preloadWinterBgm();
+    }
     if (this.musicTheme === "christmas") {
       if (this.christmasBgmBuffer) {
         if (this.christmasBgmSource !== null) return;
@@ -2604,7 +3012,7 @@ var AudioManager = class {
         const gain = ctx.createGain();
         const now = ctx.currentTime;
         gain.gain.setValueAtTime(1e-3, now);
-        gain.gain.linearRampToValueAtTime(this.christmasBgmVolume, now + 0.35);
+        gain.gain.linearRampToValueAtTime(this.christmasBgmVolume, now + 0.45);
         src.connect(gain);
         gain.connect(this.bgmGain);
         src.start(0);
@@ -2617,9 +3025,10 @@ var AudioManager = class {
     if (this.synthBgmTimer !== null) return;
     const isSchool = this.musicTheme === "school";
     const isMarket = this.musicTheme === "market";
-    const isCastle = this.musicTheme === "castle";
+    const isCastle = this.musicTheme === "castle" || this.musicTheme === "trophy";
     const isChristmas = this.musicTheme === "christmas";
-    const stepMs = isSchool ? 258 : isMarket ? 268 : isChristmas ? 272 : isCastle ? 288 : 315;
+    const isWinter = this.musicTheme === "winter";
+    const stepMs = isWinter ? 340 : isSchool ? 258 : isMarket ? 268 : isChristmas ? 272 : isCastle ? 288 : 315;
     const stepSec = stepMs / 1e3;
     const tick = () => {
       if (this.muted || !this.ctx || !this.bgmGain || this.ctx.state !== "running") return;
@@ -2628,35 +3037,36 @@ var AudioManager = class {
       const barIndex = Math.floor(step / 8);
       const stepInBar = step % 8;
       this.synthBgmStep = (this.synthBgmStep + 1) % 64;
-      if (this.musicTheme === "christmas") {
+      if (this.musicTheme === "christmas" || this.musicTheme === "winter") {
         const bar2 = CHRISTMAS_BGM_BARS[barIndex];
+        const isNightWinter = this.musicTheme === "winter";
         if (stepInBar === 0) {
-          this.playPadChord(bar2.pad, now, stepSec * 8.3, 0.042);
+          this.playPadChord(bar2.pad, now, stepSec * 8.4, isNightWinter ? 0.048 : 0.042);
         }
         if (stepInBar === 0) {
-          this.playPizzicatoBass(midiToFreq(bar2.bass), now, stepSec * 2.2, 0.088);
+          this.playPizzicatoBass(midiToFreq(bar2.bass), now, stepSec * 2.4, isNightWinter ? 0.072 : 0.088);
         } else if (stepInBar === 4) {
-          this.playPizzicatoBass(midiToFreq(bar2.fifth), now, stepSec * 2, 0.074);
+          this.playPizzicatoBass(midiToFreq(bar2.fifth), now, stepSec * 2.2, isNightWinter ? 0.06 : 0.074);
         }
         const arpMidi2 = bar2.arp[stepInBar];
         if (arpMidi2 !== void 0) {
           const accent = stepInBar === 0 || stepInBar === 4 ? 1.15 : 0.85;
-          this.playHarpPluck(midiToFreq(arpMidi2), now, stepSec * 1.9, 0.045 * accent);
+          this.playHarpPluck(midiToFreq(arpMidi2), now, stepSec * 2.1, (isNightWinter ? 0.038 : 0.045) * accent);
         }
         const mel2 = CHRISTMAS_BGM_MELODY[step];
         if (mel2 !== null) {
-          this.playCelestaNote(midiToFreq(mel2), now, stepSec * 2.8, 0.095, 2);
+          this.playCelestaNote(midiToFreq(mel2), now, stepSec * 3, isNightWinter ? 0.088 : 0.095, isNightWinter ? 3 : 2);
         }
         const bell = CHRISTMAS_BGM_BELLS[step];
         if (bell !== null) {
-          this.playCelestaNote(midiToFreq(bell), now + 0.015, stepSec * 3, 0.046, 3);
+          this.playCelestaNote(midiToFreq(bell), now + 0.02, stepSec * 3.2, isNightWinter ? 0.056 : 0.046, 3);
         }
         if (stepInBar === 2 || stepInBar === 6) {
-          this.playSleighBellShimmer(now, 0.052);
+          this.playSleighBellShimmer(now, isNightWinter ? 0.038 : 0.052);
         }
         return;
       }
-      if (this.musicTheme === "castle") {
+      if (this.musicTheme === "castle" || this.musicTheme === "trophy") {
         const bar2 = CASTLE_BGM_BARS[barIndex];
         if (stepInBar === 0) {
           this.playPadChord(bar2.pad, now, stepSec * 8.4, 0.036);
@@ -2846,18 +3256,15 @@ var AudioManager = class {
       window.clearInterval(this.synthBgmTimer);
       this.synthBgmTimer = null;
     }
-    if (this.christmasBgmSource !== null) {
-      const src = this.christmasBgmSource;
-      const gain = this.christmasBgmGain;
-      this.christmasBgmSource = null;
-      this.christmasBgmGain = null;
+    const fadeOutSource = (src, gain) => {
+      if (!src) return;
       try {
         if (this.ctx && gain && this.ctx.state === "running") {
           const now = this.ctx.currentTime;
           gain.gain.cancelScheduledValues(now);
           gain.gain.setValueAtTime(Math.max(1e-4, gain.gain.value), now);
-          gain.gain.exponentialRampToValueAtTime(1e-4, now + 0.08);
-          src.stop(now + 0.09);
+          gain.gain.exponentialRampToValueAtTime(1e-4, now + 0.22);
+          src.stop(now + 0.24);
         } else {
           src.stop();
         }
@@ -2870,6 +3277,27 @@ var AudioManager = class {
         } catch {
         }
       };
+    };
+    if (this.christmasBgmSource !== null) {
+      const src = this.christmasBgmSource;
+      const gain = this.christmasBgmGain;
+      this.christmasBgmSource = null;
+      this.christmasBgmGain = null;
+      fadeOutSource(src, gain);
+    }
+    if (this.winterBgmSource !== null) {
+      const src = this.winterBgmSource;
+      const gain = this.winterBgmGain;
+      this.winterBgmSource = null;
+      this.winterBgmGain = null;
+      fadeOutSource(src, gain);
+    }
+    if (this.trophyBgmSource !== null) {
+      const src = this.trophyBgmSource;
+      const gain = this.trophyBgmGain;
+      this.trophyBgmSource = null;
+      this.trophyBgmGain = null;
+      fadeOutSource(src, gain);
     }
   }
   // --- Multi-Instrument BGM Synthesizers ---
@@ -3151,6 +3579,18 @@ var AudioManager = class {
     }
     if (name === "monster_banish") {
       this.playMonsterBanish(void 0, volume);
+      return;
+    }
+    if (name === "snow_footstep") {
+      this.playSnowFootstep(volume);
+      return;
+    }
+    if (name === "winter_sparkle") {
+      this.playWinterSparkle(volume);
+      return;
+    }
+    if (name === "winter_glow") {
+      this.playWinterGlow(volume);
       return;
     }
     const buf = this.sfxBuffers.get(name);
@@ -4068,6 +4508,165 @@ var AudioManager = class {
       osc.stop(t0 + 0.16);
     }
   }
+  recordWinterSfx(name) {
+    this.winterSfxCounts[name] += 1;
+    this.lastWinterSfx = {
+      name,
+      count: this.winterSfxCounts[name],
+      time: this.ctx ? this.ctx.currentTime : performance.now() * 1e-3
+    };
+  }
+  playSnowFootstep(volume) {
+    if (!this.ctx || !this.sfxGain) return;
+    const ctx = this.ctx;
+    const t = ctx.currentTime;
+    const v = Math.max(0.08, Math.min(1, volume));
+    this.snowStepLeft = !this.snowStepLeft;
+    const sideBias = this.snowStepLeft ? 0.94 : 1.06;
+    const jitter = 0.94 + Math.random() * 0.12;
+    this.recordWinterSfx("snow_footstep");
+    const thumpOsc = ctx.createOscillator();
+    const thumpGain = ctx.createGain();
+    thumpOsc.type = "triangle";
+    thumpOsc.frequency.setValueAtTime(132 * sideBias * jitter, t);
+    thumpOsc.frequency.exponentialRampToValueAtTime(58, t + 0.07);
+    thumpGain.gain.setValueAtTime(1e-4, t);
+    thumpGain.gain.linearRampToValueAtTime(0.11 * v, t + 8e-3);
+    thumpGain.gain.exponentialRampToValueAtTime(1e-4, t + 0.075);
+    thumpOsc.connect(thumpGain);
+    thumpGain.connect(this.sfxGain);
+    thumpOsc.start(t);
+    thumpOsc.stop(t + 0.085);
+    if (!this.noiseBuffer) return;
+    const maxOffset = Math.max(0.05, this.noiseBuffer.duration - 0.25);
+    const crunchSrc = ctx.createBufferSource();
+    crunchSrc.buffer = this.noiseBuffer;
+    const crunchBp = ctx.createBiquadFilter();
+    crunchBp.type = "bandpass";
+    crunchBp.frequency.setValueAtTime(1850 * sideBias * jitter, t);
+    crunchBp.frequency.linearRampToValueAtTime(2650 * sideBias * jitter, t + 0.065);
+    crunchBp.frequency.exponentialRampToValueAtTime(1400, t + 0.16);
+    crunchBp.Q.value = 1.45;
+    const crunchEnv = ctx.createGain();
+    crunchEnv.gain.setValueAtTime(1e-4, t);
+    crunchEnv.gain.linearRampToValueAtTime(0.24 * v, t + 0.014);
+    crunchEnv.gain.linearRampToValueAtTime(0.13 * v, t + 0.042);
+    crunchEnv.gain.linearRampToValueAtTime(0.28 * v, t + 0.064);
+    crunchEnv.gain.exponentialRampToValueAtTime(1e-4, t + 0.165);
+    crunchSrc.connect(crunchBp);
+    crunchBp.connect(crunchEnv);
+    crunchEnv.connect(this.sfxGain);
+    crunchSrc.start(t, Math.random() * maxOffset, 0.18);
+    const grainSrc = ctx.createBufferSource();
+    grainSrc.buffer = this.noiseBuffer;
+    const grainBp = ctx.createBiquadFilter();
+    grainBp.type = "bandpass";
+    grainBp.frequency.setValueAtTime(5100 * sideBias * jitter, t + 0.012);
+    grainBp.frequency.linearRampToValueAtTime(6400 * jitter, t + 0.085);
+    grainBp.Q.value = 2.3;
+    const grainEnv = ctx.createGain();
+    grainEnv.gain.setValueAtTime(1e-4, t + 0.01);
+    grainEnv.gain.linearRampToValueAtTime(0.15 * v, t + 0.025);
+    grainEnv.gain.linearRampToValueAtTime(0.06 * v, t + 0.052);
+    grainEnv.gain.linearRampToValueAtTime(0.17 * v, t + 0.072);
+    grainEnv.gain.exponentialRampToValueAtTime(1e-4, t + 0.15);
+    grainSrc.connect(grainBp);
+    grainBp.connect(grainEnv);
+    grainEnv.connect(this.sfxGain);
+    grainSrc.start(t + 0.01, Math.random() * maxOffset, 0.16);
+  }
+  playWinterSparkle(volume) {
+    if (!this.ctx || !this.sfxGain) return;
+    const ctx = this.ctx;
+    const t = ctx.currentTime;
+    const v = Math.max(0.08, Math.min(1, volume));
+    this.recordWinterSfx("winter_sparkle");
+    const pitchJitter = 0.992 + Math.random() * 0.016;
+    const notes = [1318.51, 1975.53, 2637.02];
+    notes.forEach((freq, i) => {
+      this.playMagicBellTone(
+        freq * pitchJitter,
+        t + i * 0.052,
+        0.48,
+        (0.115 - i * 0.012) * v,
+        3,
+        0.55
+      );
+    });
+    if (this.noiseBuffer) {
+      const shimmer = ctx.createBufferSource();
+      shimmer.buffer = this.noiseBuffer;
+      const bp = ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(5400, t);
+      bp.frequency.exponentialRampToValueAtTime(8400, t + 0.24);
+      bp.Q.value = 3.2;
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(1e-4, t);
+      env.gain.linearRampToValueAtTime(0.055 * v, t + 0.045);
+      env.gain.exponentialRampToValueAtTime(1e-4, t + 0.28);
+      shimmer.connect(bp);
+      bp.connect(env);
+      env.connect(this.sfxGain);
+      shimmer.start(t, Math.random() * 0.8, 0.3);
+    }
+  }
+  playWinterGlow(volume) {
+    if (!this.ctx || !this.sfxGain) return;
+    const ctx = this.ctx;
+    const t = ctx.currentTime;
+    const v = Math.max(0.08, Math.min(1, volume));
+    this.recordWinterSfx("winter_glow");
+    const arp = [880, 1108.73, 1318.51, 1661.22, 1975.53, 2637.02];
+    arp.forEach((freq, i) => {
+      this.playMagicBellTone(
+        freq,
+        t + i * 0.052,
+        0.64,
+        (0.135 - i * 8e-3) * v,
+        3,
+        0.62
+      );
+    });
+    const glints = [3135.96, 3951.07, 4698.63, 5274.04];
+    glints.forEach((freq, i) => {
+      const start = t + 0.14 + i * 0.048;
+      const osc = ctx.createOscillator();
+      const env = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, start);
+      env.gain.setValueAtTime(1e-4, start);
+      env.gain.linearRampToValueAtTime(0.042 * v, start + 8e-3);
+      env.gain.exponentialRampToValueAtTime(1e-4, start + 0.24);
+      osc.connect(env);
+      env.connect(this.sfxGain);
+      if (this.fxSend) {
+        const send = ctx.createGain();
+        send.gain.value = 0.5;
+        env.connect(send);
+        send.connect(this.fxSend);
+      }
+      osc.start(start);
+      osc.stop(start + 0.26);
+    });
+    if (this.noiseBuffer) {
+      const swell = ctx.createBufferSource();
+      swell.buffer = this.noiseBuffer;
+      const bp = ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(4200, t);
+      bp.frequency.exponentialRampToValueAtTime(7800, t + 0.42);
+      bp.Q.value = 2.6;
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(1e-4, t);
+      env.gain.linearRampToValueAtTime(0.07 * v, t + 0.08);
+      env.gain.exponentialRampToValueAtTime(1e-4, t + 0.48);
+      swell.connect(bp);
+      bp.connect(env);
+      env.connect(this.sfxGain);
+      swell.start(t, Math.random() * 0.7, 0.52);
+    }
+  }
 };
 
 // src/world.ts
@@ -4177,21 +4776,31 @@ var ModelPreviewRenderer = class {
     const clone = template.clone(true);
     if (options.colorTint !== void 0) {
       const tint = new THREE2.Color(options.colorTint);
+      const tintMat = (src) => {
+        if (!(src instanceof THREE2.MeshStandardMaterial)) return src;
+        const mat = src.clone();
+        mat.map = null;
+        mat.color.copy(tint);
+        if (options.colorMetallic) {
+          mat.metalness = 0.32;
+          mat.roughness = 0.26;
+          mat.emissive.copy(tint);
+          mat.emissiveIntensity = 0.22;
+        } else {
+          mat.roughness = Math.min(mat.roughness, 0.55);
+          mat.emissive.copy(tint);
+          mat.emissiveIntensity = options.colorTint === 16777215 ? 0.14 : 0.08;
+        }
+        mat.needsUpdate = true;
+        return mat;
+      };
       clone.traverse((obj) => {
-        if (obj instanceof THREE2.Mesh && obj.material instanceof THREE2.MeshStandardMaterial) {
-          const mat = obj.material.clone();
-          mat.color.copy(tint);
-          if (options.colorMetallic) {
-            mat.metalness = 0.32;
-            mat.roughness = 0.26;
-            mat.emissive.copy(tint);
-            mat.emissiveIntensity = 0.22;
+        if (obj instanceof THREE2.Mesh) {
+          if (Array.isArray(obj.material)) {
+            obj.material = obj.material.map(tintMat);
           } else {
-            mat.roughness = Math.min(mat.roughness, 0.55);
-            mat.emissive.copy(tint);
-            mat.emissiveIntensity = options.colorTint === 16777215 ? 0.14 : 0.08;
+            obj.material = tintMat(obj.material);
           }
-          obj.material = mat;
         }
       });
     }
@@ -4257,7 +4866,8 @@ var GameWorld = class {
     this.sparkleTex = this.createSparkleTexture();
     this.glowTex = this.createGlowTexture();
     this.ringTex = this.createMagicRingTexture();
-    this.texturesToWarm.push(this.sparkleTex, this.glowTex, this.ringTex);
+    this.snowflakeTex = this.createSnowflakeTexture();
+    this.texturesToWarm.push(this.sparkleTex, this.glowTex, this.ringTex, this.snowflakeTex);
     for (let i = 0; i < this.magicColors.length; i++) {
       const c = this.magicColors[i];
       this.crystalMaterials.push(
@@ -4311,15 +4921,21 @@ var GameWorld = class {
     this.castleEnvGroup.name = "CastleEnvGroup";
     this.marketEnvGroup.name = "MarketEnvGroup";
     this.christmasEnvGroup.name = "ChristmasEnvGroup";
+    this.winterEnvGroup.name = "WinterEnvGroup";
+    this.trophyEnvGroup.name = "TrophyEnvGroup";
     this.schoolEnvGroup.visible = false;
     this.castleEnvGroup.visible = false;
     this.marketEnvGroup.visible = false;
     this.christmasEnvGroup.visible = false;
+    this.winterEnvGroup.visible = false;
+    this.trophyEnvGroup.visible = false;
     this.scene.add(this.homeEnvGroup);
     this.scene.add(this.schoolEnvGroup);
     this.scene.add(this.castleEnvGroup);
     this.scene.add(this.marketEnvGroup);
     this.scene.add(this.christmasEnvGroup);
+    this.scene.add(this.winterEnvGroup);
+    this.scene.add(this.trophyEnvGroup);
     this.xmasHearthLight = new THREE3.PointLight(16751682, 0, 14, 1.8);
     this.xmasHearthLight.position.set(0, 1.35, -4.7);
     this.scene.add(this.xmasHearthLight);
@@ -4329,6 +4945,8 @@ var GameWorld = class {
     this.setupCastleEnvironmentShell();
     this.setupMarketEnvironmentShell();
     this.setupChristmasEnvironmentShell();
+    this.setupWinterEnvironmentShell();
+    this.setupTrophyEnvironmentShell();
     this.witchRoot.position.set(-1.2, 0, 2.2);
     this.scene.add(this.witchRoot);
     this.canvas.addEventListener("webglcontextlost", (e) => {
@@ -4345,6 +4963,8 @@ var GameWorld = class {
   castleEnvGroup = new THREE3.Group();
   marketEnvGroup = new THREE3.Group();
   christmasEnvGroup = new THREE3.Group();
+  winterEnvGroup = new THREE3.Group();
+  trophyEnvGroup = new THREE3.Group();
   skyMat;
   hemiLight;
   sunLight;
@@ -4360,6 +4980,21 @@ var GameWorld = class {
   xmasHearthLight;
   xmasTreeMesh = null;
   flyingPresents = [];
+  // Winter Wonderland nighttime outdoor atmosphere & 1st-person camera state
+  winterSnowPoints = null;
+  winterSnowSpeeds = null;
+  winterFrostMotes = null;
+  winterFrostSpeeds = null;
+  winterCrystalSparkles = null;
+  winterIceCrystals = [];
+  snowflakeTex;
+  auroraMat = null;
+  fpYaw = 0;
+  fpPitch = -0.04;
+  fpEyeHeight = 1.62;
+  fpMoving = false;
+  xmasWinterDoorPos = new THREE3.Vector3(7.55, 0, 0);
+  winterCabinDoorPos = new THREE3.Vector3(0, 0, 10.25);
   witchRoot = new THREE3.Group();
   witchModel = null;
   wandArmPivot = null;
@@ -4380,6 +5015,9 @@ var GameWorld = class {
   gardenShopMeshes = /* @__PURE__ */ new Map();
   schoolShopMeshes = /* @__PURE__ */ new Map();
   castleShopMeshes = /* @__PURE__ */ new Map();
+  trophyPedestals = /* @__PURE__ */ new Map();
+  trophyDustPoints = null;
+  trophyDustSpeeds = null;
   // Castle King & Queen NPC runtime
   kingMesh = null;
   queenMesh = null;
@@ -4421,12 +5059,14 @@ var GameWorld = class {
   setMonsterRevealCallback(cb) {
     this.onMonsterReveal = cb;
   }
-  // Playable bounds: home X [-7.3..14.1], school X [-7.7..7.7], castle X [-7.8..7.8], market X [-8.4..8.4], christmas X [-7.6..7.6]
+  // Playable bounds: home, school, castle, market, christmas, winter
   bounds = { minX: -7.3, maxX: 14.1, minZ: -5.6, maxZ: 5.5 };
   schoolBounds = { minX: -7.7, maxX: 7.7, minZ: -5.5, maxZ: 5.4 };
   castleBounds = { minX: -7.8, maxX: 7.8, minZ: -5.5, maxZ: 5.4 };
   marketBounds = { minX: -8.4, maxX: 8.4, minZ: -5.3, maxZ: 5.3 };
   christmasBounds = { minX: -7.6, maxX: 7.6, minZ: -5, maxZ: 5.2 };
+  winterBounds = { minX: -9.2, maxX: 9.2, minZ: -10.8, maxZ: 10 };
+  trophyBounds = { minX: -8, maxX: 8, minZ: -5.4, maxZ: 5.4 };
   createSparkleTexture() {
     const size = 64;
     const c = document.createElement("canvas");
@@ -4470,6 +5110,48 @@ var GameWorld = class {
     }
     ctx.closePath();
     ctx.fill();
+    const tex = new THREE3.CanvasTexture(c);
+    tex.colorSpace = THREE3.SRGBColorSpace;
+    return tex;
+  }
+  createSnowflakeTexture() {
+    const size = 64;
+    const c = document.createElement("canvas");
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext("2d");
+    const cx = size / 2;
+    const cy = size / 2;
+    const grad = ctx.createRadialGradient(cx, cy, 1, cx, cy, cx * 0.92);
+    grad.addColorStop(0, "rgba(255,255,255,0.96)");
+    grad.addColorStop(0.32, "rgba(225,244,255,0.72)");
+    grad.addColorStop(0.68, "rgba(185,228,255,0.22)");
+    grad.addColorStop(1, "rgba(185,228,255,0)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+    ctx.strokeStyle = "rgba(255,255,255,0.92)";
+    ctx.lineCap = "round";
+    ctx.lineWidth = 2;
+    const armLen = size * 0.36;
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI / 3;
+      const dx = Math.cos(a);
+      const dy = Math.sin(a);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + dx * armLen, cy + dy * armLen);
+      ctx.stroke();
+      const bx = cx + dx * (armLen * 0.58);
+      const by = cy + dy * (armLen * 0.58);
+      const branchLen = armLen * 0.32;
+      for (const side of [-1, 1]) {
+        const ba = a + side * 0.62;
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(ba) * branchLen, by + Math.sin(ba) * branchLen);
+        ctx.stroke();
+      }
+    }
     const tex = new THREE3.CanvasTexture(c);
     tex.colorSpace = THREE3.SRGBColorSpace;
     return tex;
@@ -5727,6 +6409,711 @@ var GameWorld = class {
     this.snowPoints = new THREE3.Points(snowGeo, snowMat);
     this.snowSpeeds = snowSpeeds;
     this.christmasEnvGroup.add(this.snowPoints);
+    const doorGroup = new THREE3.Group();
+    doorGroup.position.set(8.22, 0, 0);
+    doorGroup.rotation.y = -Math.PI / 2;
+    const doorFrame = new THREE3.Mesh(
+      new THREE3.BoxGeometry(1.52, 2.38, 0.22),
+      new THREE3.MeshStandardMaterial({ color: 16054527, roughness: 0.45 })
+    );
+    doorFrame.position.set(0, 1.19, 0);
+    doorGroup.add(doorFrame);
+    const doorPortal = new THREE3.Mesh(
+      new THREE3.BoxGeometry(1.22, 2.12, 0.26),
+      new THREE3.MeshStandardMaterial({
+        color: 3897560,
+        emissive: 5023999,
+        emissiveIntensity: 0.95,
+        roughness: 0.2
+      })
+    );
+    doorPortal.position.set(0, 1.12, 0);
+    doorGroup.add(doorPortal);
+    const doorSign = new THREE3.Mesh(
+      new THREE3.BoxGeometry(1.36, 0.22, 0.28),
+      new THREE3.MeshStandardMaterial({ color: 15777348, emissive: 14261030, emissiveIntensity: 0.45, roughness: 0.3 })
+    );
+    doorSign.position.set(0, 2.42, 0.04);
+    doorGroup.add(doorSign);
+    doorGroup.userData.winterDoor = "to_winter";
+    doorGroup.traverse((o) => {
+      o.userData.winterDoor = "to_winter";
+    });
+    this.christmasEnvGroup.add(doorGroup);
+    this.clickableObjects.push(doorGroup);
+  }
+  createSnowGroundTexture() {
+    const size = 256;
+    const c = document.createElement("canvas");
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#dceaff";
+    ctx.fillRect(0, 0, size, size);
+    for (let i = 0; i < 48; i++) {
+      const x = i * 53 % size;
+      const y = i * 97 % size;
+      const r = 18 + i % 5 * 9;
+      const g = ctx.createRadialGradient(x, y, 2, x, y, r);
+      g.addColorStop(0, i % 2 === 0 ? "rgba(255,255,255,0.48)" : "rgba(182,208,245,0.34)");
+      g.addColorStop(1, "rgba(220,234,255,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+    for (let i = 0; i < 120; i++) {
+      const sx = (i * 71 + 19) % size;
+      const sy = (i * 113 + 37) % size;
+      ctx.fillRect(sx, sy, 2, 2);
+    }
+    const tex = new THREE3.CanvasTexture(c);
+    tex.colorSpace = THREE3.SRGBColorSpace;
+    tex.wrapS = THREE3.RepeatWrapping;
+    tex.wrapT = THREE3.RepeatWrapping;
+    tex.repeat.set(14, 14);
+    this.texturesToWarm.push(tex);
+    return tex;
+  }
+  setupWinterEnvironmentShell() {
+    const snowTex = this.createSnowGroundTexture();
+    const ground = new THREE3.Mesh(
+      new THREE3.CircleGeometry(46, 48),
+      new THREE3.MeshStandardMaterial({
+        map: snowTex,
+        color: 15135487,
+        roughness: 0.72,
+        metalness: 0.04
+      })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = 0;
+    ground.receiveShadow = true;
+    this.winterEnvGroup.add(ground);
+    const stoneMat = new THREE3.MeshStandardMaterial({ color: 9149112, roughness: 0.78 });
+    const stonePathCoords = [
+      [0, 9.2, 0.72],
+      [0.25, 7.7, 0.65],
+      [-0.22, 6.2, 0.68],
+      [0.18, 4.7, 0.66],
+      [-0.18, 3.2, 0.64],
+      [0.12, 1.7, 0.68],
+      [-0.1, 0.2, 0.68],
+      [0, -1.4, 0.74],
+      [-2.2, -1.8, 0.56],
+      [2.2, -1.8, 0.56],
+      [-2.2, -5.8, 0.54],
+      [2.2, -5.8, 0.54],
+      [0, -7.2, 0.66]
+    ];
+    for (const [sx, sz, sr] of stonePathCoords) {
+      const stone = new THREE3.Mesh(new THREE3.CylinderGeometry(sr, sr * 1.06, 0.06, 12), stoneMat);
+      stone.position.set(sx, 0.02, sz);
+      stone.receiveShadow = true;
+      this.winterEnvGroup.add(stone);
+    }
+    const bankMat = new THREE3.MeshStandardMaterial({ color: 14676223, roughness: 0.62 });
+    const bankCoords = [
+      [-11.5, -6, 3.4, 1.2],
+      [-11.8, 1.5, 3.2, 1.1],
+      [-10.2, 8.2, 3, 1],
+      [11.5, -6, 3.4, 1.2],
+      [11.8, 1.5, 3.2, 1.1],
+      [10.2, 8.2, 3, 1],
+      [-5.5, -13.2, 3.8, 1.35],
+      [5.5, -13.2, 3.8, 1.35],
+      [0, -14, 4.2, 1.5]
+    ];
+    for (const [bx, bz, br, bh] of bankCoords) {
+      const bank = new THREE3.Mesh(new THREE3.SphereGeometry(br, 16, 10), bankMat);
+      bank.scale.set(1.2, bh / br, 1);
+      bank.position.set(bx, -0.2, bz);
+      bank.receiveShadow = true;
+      this.winterEnvGroup.add(bank);
+    }
+    const woodMat = new THREE3.MeshStandardMaterial({ color: 6044194, roughness: 0.72 });
+    const postGeo = new THREE3.BoxGeometry(0.18, 0.92, 0.18);
+    const addFenceSegment = (x1, z1, x2, z2) => {
+      const dx = x2 - x1;
+      const dz = z2 - z1;
+      const len = Math.hypot(dx, dz);
+      const ang = Math.atan2(dx, dz);
+      const midX = (x1 + x2) * 0.5;
+      const midZ = (z1 + z2) * 0.5;
+      for (const ry of [0.34, 0.68]) {
+        const rail = new THREE3.Mesh(new THREE3.BoxGeometry(0.09, 0.1, len), woodMat);
+        rail.position.set(midX, ry, midZ);
+        rail.rotation.y = ang;
+        this.winterEnvGroup.add(rail);
+      }
+      const post = new THREE3.Mesh(postGeo, woodMat);
+      post.position.set(x1, 0.46, z1);
+      this.winterEnvGroup.add(post);
+    };
+    const fencePts = [
+      [-9.8, 10.6],
+      [-9.8, 4],
+      [-9.8, -3.5],
+      [-9.8, -11.4],
+      [-4, -11.4],
+      [4, -11.4],
+      [9.8, -11.4],
+      [9.8, -3.5],
+      [9.8, 4],
+      [9.8, 10.6]
+    ];
+    for (let i = 0; i < fencePts.length - 1; i++) {
+      addFenceSegment(fencePts[i][0], fencePts[i][1], fencePts[i + 1][0], fencePts[i + 1][1]);
+    }
+    const starCount = 340;
+    const starPos = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(0.18 + Math.random() * 0.82);
+      const rad = 42 + Math.random() * 6;
+      starPos[i * 3] = rad * Math.sin(phi) * Math.cos(theta);
+      starPos[i * 3 + 1] = rad * Math.cos(phi);
+      starPos[i * 3 + 2] = rad * Math.sin(phi) * Math.sin(theta);
+    }
+    const starGeo = new THREE3.BufferGeometry();
+    starGeo.setAttribute("position", new THREE3.BufferAttribute(starPos, 3));
+    const starMat = new THREE3.PointsMaterial({
+      map: this.sparkleTex,
+      color: 16774614,
+      size: 0.72,
+      transparent: true,
+      opacity: 0.92,
+      depthWrite: false,
+      blending: THREE3.AdditiveBlending
+    });
+    this.winterEnvGroup.add(new THREE3.Points(starGeo, starMat));
+    const moonPos = new THREE3.Vector3(-14, 18, -30);
+    const moonMesh = new THREE3.Mesh(
+      new THREE3.SphereGeometry(2.4, 24, 18),
+      new THREE3.MeshBasicMaterial({ color: 16774868 })
+    );
+    moonMesh.position.copy(moonPos);
+    this.winterEnvGroup.add(moonMesh);
+    const moonHalo = new THREE3.Sprite(
+      new THREE3.SpriteMaterial({
+        map: this.glowTex,
+        color: 13362431,
+        transparent: true,
+        opacity: 0.65,
+        blending: THREE3.AdditiveBlending,
+        depthWrite: false
+      })
+    );
+    moonHalo.position.copy(moonPos);
+    moonHalo.scale.set(13, 13, 1);
+    this.winterEnvGroup.add(moonHalo);
+    this.auroraMat = new THREE3.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE3.DoubleSide,
+      blending: THREE3.AdditiveBlending,
+      uniforms: {
+        uTime: { value: 0 }
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          vec3 p = position;
+          p.z += sin(uv.x * 10.0) * 1.6;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        varying vec2 vUv;
+        void main() {
+          float wave1 = sin(vUv.x * 14.0 + uTime * 0.75) * 0.5 + 0.5;
+          float wave2 = sin(vUv.x * 23.0 - uTime * 0.52 + vUv.y * 2.5) * 0.5 + 0.5;
+          float curtain = smoothstep(0.0, 0.35, vUv.y) * (1.0 - smoothstep(0.55, 1.0, vUv.y));
+          float edgeFade = smoothstep(0.0, 0.14, vUv.x) * (1.0 - smoothstep(0.86, 1.0, vUv.x));
+          vec3 colA = vec3(0.15, 0.95, 0.68);
+          vec3 colB = vec3(0.32, 0.62, 1.0);
+          vec3 colC = vec3(0.72, 0.34, 0.98);
+          vec3 col = mix(colA, colB, wave1);
+          col = mix(col, colC, smoothstep(0.45, 0.95, vUv.y) * 0.75);
+          float alpha = curtain * edgeFade * (0.24 + 0.36 * wave1 * wave2);
+          gl_FragColor = vec4(col, alpha);
+        }
+      `
+    });
+    const auroraGeo = new THREE3.PlaneGeometry(46, 9.5, 32, 4);
+    const aurora1 = new THREE3.Mesh(auroraGeo, this.auroraMat);
+    aurora1.position.set(3, 16.5, -28);
+    aurora1.rotation.y = -0.15;
+    this.winterEnvGroup.add(aurora1);
+    const aurora2 = new THREE3.Mesh(auroraGeo, this.auroraMat);
+    aurora2.position.set(-8, 19.2, -24);
+    aurora2.rotation.y = 0.32;
+    this.winterEnvGroup.add(aurora2);
+    const wSnowCount = 420;
+    const wSnowPos = new Float32Array(wSnowCount * 3);
+    const wSnowSpeeds = new Float32Array(wSnowCount);
+    for (let i = 0; i < wSnowCount; i++) {
+      wSnowPos[i * 3] = (Math.random() - 0.5) * 28;
+      wSnowPos[i * 3 + 1] = 0.2 + Math.random() * 12.2;
+      wSnowPos[i * 3 + 2] = (Math.random() - 0.5) * 28;
+      wSnowSpeeds[i] = 0.48 + Math.random() * 0.72;
+    }
+    const wSnowGeo = new THREE3.BufferGeometry();
+    wSnowGeo.setAttribute("position", new THREE3.BufferAttribute(wSnowPos, 3));
+    const wSnowMat = new THREE3.PointsMaterial({
+      map: this.snowflakeTex,
+      color: 16055039,
+      size: 0.28,
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false,
+      blending: THREE3.AdditiveBlending
+    });
+    this.winterSnowPoints = new THREE3.Points(wSnowGeo, wSnowMat);
+    this.winterSnowSpeeds = wSnowSpeeds;
+    this.winterEnvGroup.add(this.winterSnowPoints);
+    const frostCount = 140;
+    const frostPos = new Float32Array(frostCount * 3);
+    const frostSpeeds = new Float32Array(frostCount);
+    for (let i = 0; i < frostCount; i++) {
+      frostPos[i * 3] = (Math.random() - 0.5) * 22;
+      frostPos[i * 3 + 1] = 0.35 + Math.random() * 6.5;
+      frostPos[i * 3 + 2] = (Math.random() - 0.5) * 22;
+      frostSpeeds[i] = 0.14 + Math.random() * 0.24;
+    }
+    const frostGeo = new THREE3.BufferGeometry();
+    frostGeo.setAttribute("position", new THREE3.BufferAttribute(frostPos, 3));
+    const frostMat = new THREE3.PointsMaterial({
+      map: this.sparkleTex,
+      color: 12120319,
+      size: 0.18,
+      transparent: true,
+      opacity: 0.72,
+      depthWrite: false,
+      blending: THREE3.AdditiveBlending
+    });
+    this.winterFrostMotes = new THREE3.Points(frostGeo, frostMat);
+    this.winterFrostSpeeds = frostSpeeds;
+    this.winterEnvGroup.add(this.winterFrostMotes);
+    const iceCrystalGeo = new THREE3.OctahedronGeometry(0.2, 0);
+    const iceCrystalMat = new THREE3.MeshStandardMaterial({
+      color: 12776703,
+      emissive: 4114687,
+      emissiveIntensity: 0.65,
+      roughness: 0.12,
+      metalness: 0.38,
+      transparent: true,
+      opacity: 0.88
+    });
+    const iceAccentMat = new THREE3.MeshStandardMaterial({
+      color: 15137791,
+      emissive: 7396607,
+      emissiveIntensity: 0.85,
+      roughness: 0.08,
+      metalness: 0.42,
+      transparent: true,
+      opacity: 0.92
+    });
+    const addCrystalSpire = (x, y, z, scaleX, scaleY, tiltX, tiltZ, floating, phase) => {
+      const mesh = new THREE3.Mesh(iceCrystalGeo, floating ? iceAccentMat : iceCrystalMat);
+      mesh.position.set(x, y, z);
+      mesh.scale.set(scaleX, scaleY, scaleX);
+      mesh.rotation.set(tiltX, phase, tiltZ);
+      this.winterEnvGroup.add(mesh);
+      const sparkle = new THREE3.Sprite(
+        new THREE3.SpriteMaterial({
+          map: this.sparkleTex,
+          color: floating ? 14744831 : 10284799,
+          transparent: true,
+          opacity: 0.82,
+          blending: THREE3.AdditiveBlending,
+          depthWrite: false
+        })
+      );
+      sparkle.position.set(x, y + scaleY * 0.22, z);
+      const baseScale = floating ? 0.42 : 0.56;
+      sparkle.scale.set(baseScale, baseScale, 1);
+      this.winterEnvGroup.add(sparkle);
+      this.winterIceCrystals.push({
+        mesh,
+        sparkle,
+        baseY: y,
+        phase,
+        spinSpeed: floating ? 0.65 + phase % 0.5 : 0,
+        bobAmp: floating ? 0.14 + phase % 0.08 : 0,
+        baseScale
+      });
+    };
+    const crystalClusterCoords = [
+      [-9.4, 8.6],
+      [9.4, 8.6],
+      [-9.5, 2.8],
+      [9.5, 2.8],
+      [-9.4, -3.2],
+      [9.4, -3.2],
+      [-9.2, -9.8],
+      [9.2, -9.8],
+      [-4.8, -11],
+      [4.8, -11],
+      [-6.8, 9.6],
+      [6.8, 9.6]
+    ];
+    crystalClusterCoords.forEach(([cx, cz], idx) => {
+      const p = idx * 0.85;
+      addCrystalSpire(cx, 0.38, cz, 0.85, 2.35, 0.08, -0.06, false, p);
+      addCrystalSpire(cx + 0.24, 0.24, cz - 0.18, 0.58, 1.55, -0.22, 0.24, false, p + 1.1);
+      addCrystalSpire(cx - 0.2, 0.22, cz + 0.16, 0.52, 1.35, 0.18, -0.26, false, p + 2.3);
+    });
+    const floatingCrystalCoords = [
+      [-6.8, 2.4, 5.2],
+      [6.8, 2.7, 5],
+      [-7.6, 3.1, -0.8],
+      [7.6, 2.6, -1.2],
+      [-6.4, 3.4, -7.2],
+      [6.4, 3, -7],
+      [-2.8, 4.1, -9.2],
+      [2.8, 3.8, -9],
+      [0, 4.6, -5.8],
+      [-4.2, 3.2, 2.2],
+      [4.2, 3.5, 1.8],
+      [-8.2, 2.1, -5.4],
+      [8.2, 2.3, -5],
+      [0, 3.6, 6.4]
+    ];
+    floatingCrystalCoords.forEach(([fx, fy, fz], idx) => {
+      addCrystalSpire(fx, fy, fz, 0.42, 0.98, 0.25, 0.15, true, idx * 1.13);
+    });
+    const glintCount = 110;
+    const glintPos = new Float32Array(glintCount * 3);
+    for (let i = 0; i < glintCount; i++) {
+      glintPos[i * 3] = (Math.random() - 0.5) * 21;
+      glintPos[i * 3 + 1] = 0.08 + Math.random() * 0.45;
+      glintPos[i * 3 + 2] = (Math.random() - 0.5) * 22;
+    }
+    const glintGeo = new THREE3.BufferGeometry();
+    glintGeo.setAttribute("position", new THREE3.BufferAttribute(glintPos, 3));
+    const glintMat = new THREE3.PointsMaterial({
+      map: this.sparkleTex,
+      color: 13957119,
+      size: 0.24,
+      transparent: true,
+      opacity: 0.68,
+      depthWrite: false,
+      blending: THREE3.AdditiveBlending
+    });
+    this.winterCrystalSparkles = new THREE3.Points(glintGeo, glintMat);
+    this.winterEnvGroup.add(this.winterCrystalSparkles);
+  }
+  createTrophyMarbleTexture() {
+    const size = 256;
+    const c = document.createElement("canvas");
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext("2d");
+    const half = size / 2;
+    ctx.fillStyle = "#18142b";
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = "#251e42";
+    ctx.fillRect(0, 0, half, half);
+    ctx.fillRect(half, half, half, half);
+    ctx.strokeStyle = "rgba(235, 192, 86, 0.22)";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(8, 22);
+    ctx.quadraticCurveTo(64, 58, half - 10, 18);
+    ctx.moveTo(half + 14, half + 28);
+    ctx.quadraticCurveTo(half + 72, half + 86, size - 10, size - 22);
+    ctx.moveTo(half + 16, 42);
+    ctx.quadraticCurveTo(half + 68, 76, size - 14, half - 18);
+    ctx.moveTo(14, half + 46);
+    ctx.quadraticCurveTo(68, half + 92, half - 12, size - 18);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(222, 174, 62, 0.62)";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(2, 2, half - 4, half - 4);
+    ctx.strokeRect(half + 2, 2, half - 4, half - 4);
+    ctx.strokeRect(2, half + 2, half - 4, half - 4);
+    ctx.strokeRect(half + 2, half + 2, half - 4, half - 4);
+    ctx.fillStyle = "#f2c752";
+    const drawDiamond = (cx, cy, r) => {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - r);
+      ctx.lineTo(cx + r, cy);
+      ctx.lineTo(cx, cy + r);
+      ctx.lineTo(cx - r, cy);
+      ctx.closePath();
+      ctx.fill();
+    };
+    drawDiamond(half, half, 9);
+    drawDiamond(0, 0, 8);
+    drawDiamond(size, 0, 8);
+    drawDiamond(0, size, 8);
+    drawDiamond(size, size, 8);
+    const tex = new THREE3.CanvasTexture(c);
+    tex.colorSpace = THREE3.SRGBColorSpace;
+    tex.wrapS = THREE3.RepeatWrapping;
+    tex.wrapT = THREE3.RepeatWrapping;
+    tex.repeat.set(7, 5);
+    this.texturesToWarm.push(tex);
+    return tex;
+  }
+  setupTrophyEnvironmentShell() {
+    const marbleTex = this.createTrophyMarbleTexture();
+    const floor = new THREE3.Mesh(
+      new THREE3.BoxGeometry(18, 0.24, 12.8),
+      new THREE3.MeshStandardMaterial({
+        map: marbleTex,
+        roughness: 0.18,
+        metalness: 0.24
+      })
+    );
+    floor.position.set(0, -0.12, 0);
+    floor.receiveShadow = true;
+    this.trophyEnvGroup.add(floor);
+    const goldMat = new THREE3.MeshStandardMaterial({
+      color: 15777342,
+      roughness: 0.22,
+      metalness: 0.82
+    });
+    const deepGoldMat = new THREE3.MeshStandardMaterial({
+      color: 13012514,
+      roughness: 0.28,
+      metalness: 0.72
+    });
+    const darkMarbleMat = new THREE3.MeshStandardMaterial({
+      color: 1709358,
+      roughness: 0.22,
+      metalness: 0.18
+    });
+    const navyVelvetMat = new THREE3.MeshStandardMaterial({
+      color: 1449290,
+      roughness: 0.82
+    });
+    const crimsonVelvetMat = new THREE3.MeshStandardMaterial({
+      color: 7998754,
+      roughness: 0.8
+    });
+    const galleryWallMat = new THREE3.MeshStandardMaterial({
+      color: 2497858,
+      roughness: 0.58
+    });
+    const wainscotMat = new THREE3.MeshStandardMaterial({
+      color: 3415060,
+      roughness: 0.44
+    });
+    const warmGlowMat = new THREE3.MeshStandardMaterial({
+      color: 16773296,
+      emissive: 16762952,
+      emissiveIntensity: 2,
+      roughness: 0.18
+    });
+    const starGlassMat = new THREE3.MeshStandardMaterial({
+      color: 1583974,
+      emissive: 2903720,
+      emissiveIntensity: 1.05,
+      roughness: 0.18
+    });
+    const runnerGold = new THREE3.Mesh(new THREE3.BoxGeometry(2.7, 0.022, 8.6), goldMat);
+    runnerGold.position.set(0, 0.011, 1.45);
+    runnerGold.receiveShadow = true;
+    this.trophyEnvGroup.add(runnerGold);
+    const runnerCore = new THREE3.Mesh(new THREE3.BoxGeometry(2.3, 0.028, 8.4), navyVelvetMat);
+    runnerCore.position.set(0, 0.014, 1.45);
+    runnerCore.receiveShadow = true;
+    this.trophyEnvGroup.add(runnerCore);
+    for (let mz = -0.2; mz <= 4.8; mz += 1.65) {
+      const starMed = new THREE3.Mesh(new THREE3.CylinderGeometry(0.28, 0.28, 0.032, 4), goldMat);
+      starMed.position.set(0, 0.017, mz);
+      this.trophyEnvGroup.add(starMed);
+      const starInner = new THREE3.Mesh(new THREE3.CylinderGeometry(0.16, 0.16, 0.035, 4), crimsonVelvetMat);
+      starInner.position.set(0, 0.018, mz);
+      this.trophyEnvGroup.add(starInner);
+    }
+    const dais1 = new THREE3.Mesh(new THREE3.CylinderGeometry(1.78, 1.88, 0.12, 24), darkMarbleMat);
+    dais1.position.set(0, 0.06, -2.8);
+    dais1.receiveShadow = true;
+    dais1.castShadow = true;
+    this.trophyEnvGroup.add(dais1);
+    const daisTrim1 = new THREE3.Mesh(new THREE3.TorusGeometry(1.8, 0.035, 8, 28), goldMat);
+    daisTrim1.rotation.x = Math.PI / 2;
+    daisTrim1.position.set(0, 0.12, -2.8);
+    this.trophyEnvGroup.add(daisTrim1);
+    const dais2 = new THREE3.Mesh(new THREE3.CylinderGeometry(1.36, 1.44, 0.11, 24), darkMarbleMat);
+    dais2.position.set(0, 0.175, -2.8);
+    dais2.receiveShadow = true;
+    dais2.castShadow = true;
+    this.trophyEnvGroup.add(dais2);
+    const daisTrim2 = new THREE3.Mesh(new THREE3.TorusGeometry(1.38, 0.032, 8, 28), goldMat);
+    daisTrim2.rotation.x = Math.PI / 2;
+    daisTrim2.position.set(0, 0.23, -2.8);
+    this.trophyEnvGroup.add(daisTrim2);
+    const daisVelvet = new THREE3.Mesh(new THREE3.CylinderGeometry(1.26, 1.26, 0.025, 24), crimsonVelvetMat);
+    daisVelvet.position.set(0, 0.235, -2.8);
+    daisVelvet.receiveShadow = true;
+    this.trophyEnvGroup.add(daisVelvet);
+    const addGalleryWall = (w, h, d, x, z, tall = true) => {
+      const m = new THREE3.Mesh(new THREE3.BoxGeometry(w, h, d), galleryWallMat);
+      m.position.set(x, h / 2, z);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      this.trophyEnvGroup.add(m);
+      const base = new THREE3.Mesh(new THREE3.BoxGeometry(w + 0.06, 0.18, d + 0.06), goldMat);
+      base.position.set(x, 0.09, z);
+      this.trophyEnvGroup.add(base);
+      if (tall && h > 1.2) {
+        const panel = new THREE3.Mesh(new THREE3.BoxGeometry(w + 0.04, 1.05, d + 0.04), wainscotMat);
+        panel.position.set(x, 0.62, z);
+        panel.receiveShadow = true;
+        this.trophyEnvGroup.add(panel);
+        const rail = new THREE3.Mesh(new THREE3.BoxGeometry(w + 0.09, 0.1, d + 0.09), goldMat);
+        rail.position.set(x, 1.15, z);
+        this.trophyEnvGroup.add(rail);
+        const crown = new THREE3.Mesh(new THREE3.BoxGeometry(w + 0.12, 0.2, d + 0.12), goldMat);
+        crown.position.set(x, h - 0.1, z);
+        this.trophyEnvGroup.add(crown);
+      }
+    };
+    addGalleryWall(18.2, 3.8, 0.32, 0, -6.4, true);
+    addGalleryWall(0.32, 3.8, 13, -9, 0, true);
+    addGalleryWall(0.32, 3.8, 13, 9, 0, true);
+    addGalleryWall(18.2, 0.28, 0.24, 0, 6.4, false);
+    const addGalleryWindow = (wx) => {
+      const win = new THREE3.Group();
+      win.position.set(wx, 2.35, -6.22);
+      const frame = new THREE3.Mesh(new THREE3.BoxGeometry(2.15, 1.95, 0.14), goldMat);
+      win.add(frame);
+      const pane = new THREE3.Mesh(new THREE3.BoxGeometry(1.88, 1.7, 0.16), starGlassMat);
+      win.add(pane);
+      const arch = new THREE3.Mesh(new THREE3.TorusGeometry(0.96, 0.09, 8, 20, Math.PI), goldMat);
+      arch.position.set(0, 0.92, 0.02);
+      win.add(arch);
+      const starCore = new THREE3.Mesh(new THREE3.OctahedronGeometry(0.22, 0), warmGlowMat);
+      starCore.scale.set(0.9, 1.35, 0.35);
+      starCore.position.set(0, 0.15, 0.1);
+      win.add(starCore);
+      win.add(new THREE3.Mesh(new THREE3.BoxGeometry(0.06, 1.72, 0.18), goldMat));
+      win.add(new THREE3.Mesh(new THREE3.BoxGeometry(1.9, 0.06, 0.18), goldMat));
+      this.trophyEnvGroup.add(win);
+    };
+    addGalleryWindow(-5.4);
+    addGalleryWindow(0);
+    addGalleryWindow(5.4);
+    const addGalleryPillar = (cx, cz, sconceDir) => {
+      const plinth = new THREE3.Mesh(new THREE3.BoxGeometry(0.58, 0.22, 0.58), darkMarbleMat);
+      plinth.position.set(cx, 0.11, cz);
+      this.trophyEnvGroup.add(plinth);
+      const shaft = new THREE3.Mesh(new THREE3.CylinderGeometry(0.2, 0.22, 3.1, 14), darkMarbleMat);
+      shaft.position.set(cx, 1.75, cz);
+      shaft.castShadow = true;
+      this.trophyEnvGroup.add(shaft);
+      for (const ry of [0.35, 3.25]) {
+        const ring = new THREE3.Mesh(new THREE3.TorusGeometry(0.23, 0.04, 8, 16), goldMat);
+        ring.rotation.x = Math.PI / 2;
+        ring.position.set(cx, ry, cz);
+        this.trophyEnvGroup.add(ring);
+      }
+      const cap = new THREE3.Mesh(new THREE3.BoxGeometry(0.64, 0.18, 0.64), deepGoldMat);
+      cap.position.set(cx, 3.48, cz);
+      this.trophyEnvGroup.add(cap);
+      const sx = cx + sconceDir[0] * 0.34;
+      const sz = cz + sconceDir[1] * 0.34;
+      const sconceCup = new THREE3.Mesh(new THREE3.CylinderGeometry(0.11, 0.06, 0.18, 10), goldMat);
+      sconceCup.position.set(sx, 2.22, sz);
+      this.trophyEnvGroup.add(sconceCup);
+      const sconceOrb = new THREE3.Mesh(new THREE3.SphereGeometry(0.11, 10, 10), warmGlowMat);
+      sconceOrb.position.set(sx, 2.38, sz);
+      this.trophyEnvGroup.add(sconceOrb);
+    };
+    const pillarSpecs = [
+      [-8.6, -5.9, [0.7, 0.7]],
+      [-2.8, -6, [0, 1]],
+      [2.8, -6, [0, 1]],
+      [8.6, -5.9, [-0.7, 0.7]],
+      [-8.6, -0.4, [1, 0]],
+      [-8.6, 3.8, [1, 0]],
+      [8.6, -0.4, [-1, 0]],
+      [8.6, 3.8, [-1, 0]]
+    ];
+    for (const [px, pz, dir] of pillarSpecs) {
+      addGalleryPillar(px, pz, dir);
+    }
+    const addVelvetRopeSpan = (x1, z1, x2, z2) => {
+      for (const [px, pz] of [[x1, z1], [x2, z2]]) {
+        const base = new THREE3.Mesh(new THREE3.CylinderGeometry(0.13, 0.16, 0.06, 12), goldMat);
+        base.position.set(px, 0.03, pz);
+        this.trophyEnvGroup.add(base);
+        const post = new THREE3.Mesh(new THREE3.CylinderGeometry(0.032, 0.036, 0.86, 10), goldMat);
+        post.position.set(px, 0.46, pz);
+        this.trophyEnvGroup.add(post);
+        const ball = new THREE3.Mesh(new THREE3.SphereGeometry(0.068, 10, 8), goldMat);
+        ball.position.set(px, 0.92, pz);
+        this.trophyEnvGroup.add(ball);
+      }
+      const pts = [];
+      for (let i = 0; i <= 10; i++) {
+        const t = i / 10;
+        const x = x1 + (x2 - x1) * t;
+        const z = z1 + (z2 - z1) * t;
+        const y = 0.84 - Math.sin(t * Math.PI) * 0.24;
+        pts.push(new THREE3.Vector3(x, y, z));
+      }
+      const ropeCurve = new THREE3.CatmullRomCurve3(pts);
+      const ropeMesh = new THREE3.Mesh(
+        new THREE3.TubeGeometry(ropeCurve, 14, 0.034, 8, false),
+        crimsonVelvetMat
+      );
+      this.trophyEnvGroup.add(ropeMesh);
+    };
+    addVelvetRopeSpan(-2, 5.4, -2, 3.8);
+    addVelvetRopeSpan(2, 5.4, 2, 3.8);
+    addVelvetRopeSpan(-8.1, 4.9, -6.2, 5.5);
+    addVelvetRopeSpan(8.1, 4.9, 6.2, 5.5);
+    const outerFloor = new THREE3.Mesh(
+      new THREE3.CircleGeometry(48, 32),
+      new THREE3.MeshStandardMaterial({ color: 789020, roughness: 0.92 })
+    );
+    outerFloor.rotation.x = -Math.PI / 2;
+    outerFloor.position.y = -0.26;
+    this.trophyEnvGroup.add(outerFloor);
+    const dustCount = 96;
+    const dustPos = new Float32Array(dustCount * 3);
+    const dustSpeeds = new Float32Array(dustCount);
+    for (let i = 0; i < dustCount; i++) {
+      dustPos[i * 3] = (Math.random() - 0.5) * 16.5;
+      dustPos[i * 3 + 1] = 0.35 + Math.random() * 4.4;
+      dustPos[i * 3 + 2] = (Math.random() - 0.5) * 11.2;
+      dustSpeeds[i] = 0.14 + Math.random() * 0.24;
+    }
+    const dustGeo = new THREE3.BufferGeometry();
+    dustGeo.setAttribute("position", new THREE3.BufferAttribute(dustPos, 3));
+    const dustMat = new THREE3.PointsMaterial({
+      map: this.sparkleTex,
+      color: 16770698,
+      size: 0.26,
+      transparent: true,
+      opacity: 0.72,
+      depthWrite: false,
+      blending: THREE3.AdditiveBlending
+    });
+    this.trophyDustPoints = new THREE3.Points(dustGeo, dustMat);
+    this.trophyDustSpeeds = dustSpeeds;
+    this.trophyEnvGroup.add(this.trophyDustPoints);
+  }
+  isFirstPerson() {
+    return this.currentEnv === "winter";
+  }
+  rotateFirstPerson(dYaw, dPitch) {
+    this.fpYaw += dYaw;
+    this.fpPitch = Math.max(-0.58, Math.min(0.65, this.fpPitch + dPitch));
+  }
+  lookAtWorldPoint(x, y, z) {
+    const dx = x - this.witchRoot.position.x;
+    const dy = y - this.fpEyeHeight;
+    const dz = z - this.witchRoot.position.z;
+    const horiz = Math.max(1e-3, Math.hypot(dx, dz));
+    this.fpYaw = Math.atan2(-dx, -dz);
+    this.fpPitch = Math.max(-0.55, Math.min(0.55, Math.atan2(dy, horiz)));
   }
   setEnvironment(env) {
     this.currentEnv = env;
@@ -5734,13 +7121,90 @@ var GameWorld = class {
     const isCastle = env === "castle";
     const isMarket = env === "market";
     const isChristmas = env === "christmas";
+    const isWinter = env === "winter";
+    const isTrophy = env === "trophy";
     this.homeEnvGroup.visible = env === "home";
     this.schoolEnvGroup.visible = isSchool;
     this.castleEnvGroup.visible = isCastle;
     this.marketEnvGroup.visible = isMarket;
     this.christmasEnvGroup.visible = isChristmas;
-    this.xmasHearthLight.intensity = isChristmas ? 3.2 : 0;
-    if (isChristmas) {
+    this.winterEnvGroup.visible = isWinter;
+    this.trophyEnvGroup.visible = isTrophy;
+    if (this.witchModel) {
+      this.witchModel.visible = !isWinter;
+    }
+    if (isTrophy) {
+      this.xmasHearthLight.position.set(0, 3.85, -2.4);
+      this.xmasHearthLight.color.setHex(16766584);
+      this.xmasHearthLight.intensity = 7.6;
+    } else if (isWinter) {
+      this.xmasHearthLight.position.set(0, 3.1, -4.6);
+      this.xmasHearthLight.color.setHex(16763238);
+      this.xmasHearthLight.intensity = 6.2;
+    } else if (isChristmas) {
+      this.xmasHearthLight.position.set(0, 1.35, -4.7);
+      this.xmasHearthLight.color.setHex(16751682);
+      this.xmasHearthLight.intensity = 3.2;
+    } else {
+      this.xmasHearthLight.intensity = 0;
+    }
+    if (isTrophy) {
+      this.camera.fov = window.innerWidth < window.innerHeight ? 54 : 44;
+      this.camera.updateProjectionMatrix();
+      this.skyMat.uniforms.uZenith.value.set("#09081c");
+      this.skyMat.uniforms.uHorizon.value.set("#221846");
+      this.skyMat.uniforms.uGround.value.set("#0e0b20");
+      if (this.scene.fog instanceof THREE3.Fog) {
+        this.scene.fog.color.setHex(1446192);
+        this.scene.fog.near = 24;
+        this.scene.fog.far = 58;
+      }
+      this.hemiLight.color.setHex(13945087);
+      this.hemiLight.groundColor.setHex(3811928);
+      this.hemiLight.intensity = 0.96;
+      this.sunLight.color.setHex(16769436);
+      this.sunLight.intensity = 1.92;
+      this.rimLight.color.setHex(9489663);
+      this.rimLight.intensity = 0.98;
+      this.flashlightGroup.visible = false;
+      this.flashlightSpotLight.color.setHex(16770716);
+      this.flashlightSpotLight.position.set(0, 5.8, -0.4);
+      this.flashlightTarget.position.set(0, 1.15, -2.8);
+      this.flashlightTarget.updateMatrixWorld(true);
+      this.flashlightSpotLight.intensity = 48;
+      this.witchRoot.position.set(0, 0, 4.35);
+      this.witchFacingAngle = Math.PI;
+      this.witchRoot.rotation.y = this.witchFacingAngle;
+      this.cameraTarget.set(0, 0.7, 1.6);
+    } else if (isWinter) {
+      this.skyMat.uniforms.uZenith.value.set("#070d2c");
+      this.skyMat.uniforms.uHorizon.value.set("#1e3672");
+      this.skyMat.uniforms.uGround.value.set("#b8d6f5");
+      if (this.scene.fog instanceof THREE3.Fog) {
+        this.scene.fog.color.setHex(1583964);
+        this.scene.fog.near = 22;
+        this.scene.fog.far = 56;
+      }
+      this.hemiLight.color.setHex(10011391);
+      this.hemiLight.groundColor.setHex(4545162);
+      this.hemiLight.intensity = 1.32;
+      this.sunLight.color.setHex(14084351);
+      this.sunLight.intensity = 1.72;
+      this.rimLight.color.setHex(16765580);
+      this.rimLight.intensity = 0.85;
+      this.flashlightGroup.visible = false;
+      this.flashlightSpotLight.intensity = 0;
+      this.witchRoot.position.set(0, 0, 7.3);
+      this.fpYaw = 0;
+      this.fpPitch = -0.04;
+      this.camera.rotation.order = "YXZ";
+      this.camera.position.set(0, this.fpEyeHeight, 7.3);
+      this.camera.rotation.set(this.fpPitch, this.fpYaw, 0);
+      this.camera.fov = window.innerWidth < window.innerHeight ? 66 : 60;
+      this.camera.updateProjectionMatrix();
+    } else if (isChristmas) {
+      this.camera.fov = window.innerWidth < window.innerHeight ? 54 : 44;
+      this.camera.updateProjectionMatrix();
       this.skyMat.uniforms.uZenith.value.set("#0e1a3d");
       this.skyMat.uniforms.uHorizon.value.set("#3d5488");
       this.skyMat.uniforms.uGround.value.set("#cfe2f5");
@@ -5763,6 +7227,8 @@ var GameWorld = class {
       this.witchRoot.rotation.y = this.witchFacingAngle;
       this.cameraTarget.set(0, 0.7, 1);
     } else if (isSchool) {
+      this.camera.fov = window.innerWidth < window.innerHeight ? 54 : 44;
+      this.camera.updateProjectionMatrix();
       this.skyMat.uniforms.uZenith.value.set("#070d24");
       this.skyMat.uniforms.uHorizon.value.set("#1a2852");
       this.skyMat.uniforms.uGround.value.set("#0e162a");
@@ -5785,6 +7251,8 @@ var GameWorld = class {
       this.witchRoot.rotation.y = this.witchFacingAngle;
       this.cameraTarget.set(0, 0.7, 1.5);
     } else if (isCastle) {
+      this.camera.fov = window.innerWidth < window.innerHeight ? 54 : 44;
+      this.camera.updateProjectionMatrix();
       this.skyMat.uniforms.uZenith.value.set("#231854");
       this.skyMat.uniforms.uHorizon.value.set("#e6a255");
       this.skyMat.uniforms.uGround.value.set("#315e38");
@@ -5807,6 +7275,8 @@ var GameWorld = class {
       this.witchRoot.rotation.y = this.witchFacingAngle;
       this.cameraTarget.set(0, 0.7, 1.2);
     } else if (isMarket) {
+      this.camera.fov = window.innerWidth < window.innerHeight ? 54 : 44;
+      this.camera.updateProjectionMatrix();
       this.skyMat.uniforms.uZenith.value.set("#59b4ff");
       this.skyMat.uniforms.uHorizon.value.set("#ffe7c2");
       this.skyMat.uniforms.uGround.value.set("#96cf84");
@@ -5829,6 +7299,8 @@ var GameWorld = class {
       this.witchRoot.rotation.y = this.witchFacingAngle;
       this.cameraTarget.set(0, 0.7, 1);
     } else {
+      this.camera.fov = window.innerWidth < window.innerHeight ? 54 : 44;
+      this.camera.updateProjectionMatrix();
       this.skyMat.uniforms.uZenith.value.set("#6ec6ff");
       this.skyMat.uniforms.uHorizon.value.set("#fff1d6");
       this.skyMat.uniforms.uGround.value.set("#a6d99c");
@@ -5854,14 +7326,16 @@ var GameWorld = class {
   }
   async loadAssets() {
     const loader = new GLTFLoader();
-    const [witchGltf, monstersGltf, furnGltf, schoolGltf, marketGltf, castleGltf, christmasGltf] = await Promise.all([
+    const [witchGltf, monstersGltf, furnGltf, schoolGltf, marketGltf, castleGltf, christmasGltf, winterGltf, trophyGltf] = await Promise.all([
       loader.loadAsync("assets/models/witch.glb"),
       loader.loadAsync("assets/models/monsters.glb"),
       loader.loadAsync("assets/models/furniture_pack.glb"),
       loader.loadAsync("assets/models/school_pack.glb"),
       loader.loadAsync("assets/models/market_pack.glb"),
       loader.loadAsync("assets/models/castle_pack.glb"),
-      loader.loadAsync("assets/models/christmas_pack.glb")
+      loader.loadAsync("assets/models/christmas_pack.glb"),
+      loader.loadAsync("assets/models/winter_pack.glb"),
+      loader.loadAsync("assets/models/trophy_pack.glb")
     ]);
     this.witchModel = witchGltf.scene;
     this.witchModel.traverse((obj) => {
@@ -5873,6 +7347,7 @@ var GameWorld = class {
     this.wandArmPivot = this.witchModel.getObjectByName("WandArmPivot") ?? null;
     this.wandTipNode = this.witchModel.getObjectByName("WandStarCore") ?? null;
     this.hatPivot = this.witchModel.getObjectByName("HatPivot") ?? null;
+    this.witchModel.visible = this.currentEnv !== "winter";
     this.witchRoot.add(this.witchModel);
     this.witchRoot.add(this.createContactShadow(0.48));
     const flashlightSrc = schoolGltf.scene.getObjectByName("Witch_flashlight");
@@ -5940,9 +7415,13 @@ var GameWorld = class {
     extractTemplates(marketGltf.scene);
     extractTemplates(castleGltf.scene);
     extractTemplates(christmasGltf.scene);
+    extractTemplates(winterGltf.scene);
+    extractTemplates(trophyGltf.scene);
     this.populateVocabularySpots();
     this.populateCastleRoyalty();
     this.populateChristmasDecor();
+    this.populateWinterDecor();
+    this.populateTrophyPedestals();
     this.populateMarketStalls();
     for (const [speciesId, tpl] of this.monsterTemplates) {
       this.previewRenderer.renderPreview(tpl, `monster_${speciesId}`, { isMonster: true });
@@ -5952,10 +7431,20 @@ var GameWorld = class {
     const queenTpl = this.furnitureTemplates.get("Castle_queen");
     if (queenTpl) this.previewRenderer.renderPreview(queenTpl, "furn_Castle_queen", { isMonster: true });
     for (const def of VOCAB_SPOTS) {
-      if (def.env === "christmas") {
+      if (def.env === "christmas" || def.env === "winter") {
         const tpl = this.furnitureTemplates.get(def.modelName);
         if (tpl) {
-          this.previewRenderer.renderPreview(tpl, `furn_${def.modelName}`, { isMonster: true });
+          this.previewRenderer.renderPreview(tpl, `furn_${def.modelName}`, {
+            isMonster: def.env === "christmas" || def.modelName === "Winter_santa" || def.modelName === "Winter_angel" || def.modelName === "Winter_snowman"
+          });
+        }
+      }
+    }
+    for (const item of SHOP_ITEMS) {
+      if (item.category === "trophy" && item.trophyModelName) {
+        const tpl = this.furnitureTemplates.get(item.trophyModelName);
+        if (tpl) {
+          this.previewRenderer.renderPreview(tpl, `furn_${item.trophyModelName}`);
         }
       }
     }
@@ -5988,21 +7477,31 @@ var GameWorld = class {
   }
   applyColorTintToObject(root, colorTint, metallic = false) {
     const tint = new THREE3.Color(colorTint);
+    const tintMat = (src) => {
+      if (!(src instanceof THREE3.MeshStandardMaterial)) return src;
+      const mat = src.clone();
+      mat.map = null;
+      mat.color.copy(tint);
+      if (metallic) {
+        mat.metalness = 0.32;
+        mat.roughness = 0.26;
+        mat.emissive.copy(tint);
+        mat.emissiveIntensity = 0.22;
+      } else {
+        mat.roughness = Math.min(mat.roughness, 0.52);
+        mat.emissive.copy(tint);
+        mat.emissiveIntensity = colorTint === 16777215 ? 0.14 : 0.08;
+      }
+      mat.needsUpdate = true;
+      return mat;
+    };
     root.traverse((obj) => {
-      if (obj instanceof THREE3.Mesh && obj.material instanceof THREE3.MeshStandardMaterial) {
-        const mat = obj.material.clone();
-        mat.color.copy(tint);
-        if (metallic) {
-          mat.metalness = 0.32;
-          mat.roughness = 0.26;
-          mat.emissive.copy(tint);
-          mat.emissiveIntensity = 0.22;
+      if (obj instanceof THREE3.Mesh) {
+        if (Array.isArray(obj.material)) {
+          obj.material = obj.material.map(tintMat);
         } else {
-          mat.roughness = Math.min(mat.roughness, 0.52);
-          mat.emissive.copy(tint);
-          mat.emissiveIntensity = colorTint === 16777215 ? 0.14 : 0.08;
+          obj.material = tintMat(obj.material);
         }
-        obj.material = mat;
       }
     });
   }
@@ -6011,7 +7510,7 @@ var GameWorld = class {
     ringGeo.rotateX(-Math.PI / 2);
     const orbGeo = new THREE3.OctahedronGeometry(0.16, 0);
     for (const def of VOCAB_SPOTS) {
-      const parentGroup = def.env === "school" ? this.schoolEnvGroup : def.env === "castle" ? this.castleEnvGroup : def.env === "christmas" ? this.christmasEnvGroup : this.homeEnvGroup;
+      const parentGroup = def.env === "school" ? this.schoolEnvGroup : def.env === "castle" ? this.castleEnvGroup : def.env === "christmas" ? this.christmasEnvGroup : def.env === "winter" ? this.winterEnvGroup : this.homeEnvGroup;
       const tpl = this.furnitureTemplates.get(def.modelName);
       const furnGroup = tpl ? tpl.clone(true) : new THREE3.Group();
       if (def.colorTint !== void 0) {
@@ -6020,6 +7519,9 @@ var GameWorld = class {
       if (def.env === "christmas") {
         furnGroup.scale.setScalar(1.06);
         furnGroup.add(this.createContactShadow(0.46));
+      } else if (def.env === "winter") {
+        furnGroup.scale.setScalar(1.08);
+        furnGroup.add(this.createContactShadow(Math.max(0.55, def.colliderRadius * 0.9)));
       }
       furnGroup.position.set(def.position[0], def.position[1], def.position[2]);
       furnGroup.rotation.y = def.rotationY;
@@ -6030,31 +7532,32 @@ var GameWorld = class {
       parentGroup.add(furnGroup);
       this.clickableObjects.push(furnGroup);
       const ringMat = new THREE3.MeshBasicMaterial({
-        color: def.env === "christmas" ? 16764744 : def.env === "castle" ? def.colorTint ?? 16764744 : def.env === "school" ? 16769126 : 16764744,
+        color: def.env === "winter" ? 6088959 : def.env === "christmas" ? 16764744 : def.env === "castle" ? def.colorTint ?? 16764744 : def.env === "school" ? 16769126 : 16764744,
         transparent: true,
         opacity: 0.9,
         depthWrite: false,
         side: THREE3.DoubleSide
       });
       const ringMesh = new THREE3.Mesh(ringGeo, ringMat);
-      ringMesh.position.set(def.position[0], 0.05, def.position[2]);
-      ringMesh.visible = def.env === "christmas";
+      ringMesh.position.set(def.position[0], 0.055, def.position[2]);
+      ringMesh.visible = def.env === "christmas" || def.env === "winter";
       parentGroup.add(ringMesh);
       const orbMat = new THREE3.MeshStandardMaterial({
-        color: 16764744,
-        emissive: 16756224,
-        emissiveIntensity: def.env === "school" ? 2 : 1.5,
+        color: def.env === "winter" ? 7401727 : 16764744,
+        emissive: def.env === "winter" ? 3197183 : 16756224,
+        emissiveIntensity: def.env === "school" || def.env === "winter" ? 2 : 1.5,
         roughness: 0.2,
         transparent: true,
         opacity: 1
       });
       const beaconOrb = new THREE3.Mesh(orbGeo, orbMat);
+      const winterBeaconY = def.id === "winter_tree" ? 3.95 : def.id === "winter_star" || def.id === "winter_bell" ? 2.65 : 2.35;
       beaconOrb.position.set(
-        def.env === "christmas" ? def.position[0] : def.position[0] + def.peekOffset[0],
-        def.env === "christmas" ? 1.88 : 1.55 + def.peekOffset[1],
-        def.env === "christmas" ? def.position[2] : def.position[2] + def.peekOffset[2]
+        def.env === "christmas" || def.env === "winter" ? def.position[0] : def.position[0] + def.peekOffset[0],
+        def.env === "winter" ? winterBeaconY : def.env === "christmas" ? 1.88 : 1.55 + def.peekOffset[1],
+        def.env === "christmas" || def.env === "winter" ? def.position[2] : def.position[2] + def.peekOffset[2]
       );
-      beaconOrb.visible = def.env === "christmas";
+      beaconOrb.visible = def.env === "christmas" || def.env === "winter";
       parentGroup.add(beaconOrb);
       const monsterAnchor = new THREE3.Group();
       monsterAnchor.position.set(
@@ -6169,6 +7672,80 @@ var GameWorld = class {
       }
     }
   }
+  populateWinterDecor() {
+    const lanternTpl = this.furnitureTemplates.get("Winter_lantern_post");
+    if (lanternTpl) {
+      const lanternCoords = [
+        [-2.4, 7.2],
+        [2.4, 7.2],
+        [-7.6, 5.2],
+        [7.6, 5.2],
+        [-7.8, -0.6],
+        [7.8, -0.6],
+        [-7.2, -7.8],
+        [7.2, -7.8],
+        [-2.8, -10.2],
+        [2.8, -10.2]
+      ];
+      for (const [lx, lz] of lanternCoords) {
+        const l = lanternTpl.clone(true);
+        l.position.set(lx, 0, lz);
+        this.winterEnvGroup.add(l);
+        const halo = new THREE3.Sprite(
+          new THREE3.SpriteMaterial({
+            map: this.glowTex,
+            color: 16766072,
+            transparent: true,
+            opacity: 0.62,
+            blending: THREE3.AdditiveBlending,
+            depthWrite: false
+          })
+        );
+        halo.position.set(lx, 2.84, lz);
+        halo.scale.set(2.1, 2.1, 1);
+        this.winterEnvGroup.add(halo);
+      }
+    }
+    const pineTpl = this.furnitureTemplates.get("Winter_pine_scenic");
+    if (pineTpl) {
+      const pinePlacements = [
+        [-12.2, -11.5, 1.35, 0.2],
+        [-7.5, -13.5, 1.45, 1.1],
+        [-2.6, -14.2, 1.5, 2.1],
+        [2.6, -14.2, 1.5, 0.7],
+        [7.5, -13.5, 1.45, 1.8],
+        [12.2, -11.5, 1.35, 2.6],
+        [-12.6, -5, 1.3, 0.4],
+        [-12.8, 1.5, 1.25, 1.5],
+        [-12, 7.8, 1.2, 2.2],
+        [12.6, -5, 1.3, 0.9],
+        [12.8, 1.5, 1.25, 2],
+        [12, 7.8, 1.2, 1.3],
+        [-7.2, 12.6, 1.25, 0.6],
+        [7.2, 12.6, 1.25, 1.9]
+      ];
+      for (const [px, pz, sc, ry] of pinePlacements) {
+        const p = pineTpl.clone(true);
+        p.position.set(px, 0, pz);
+        p.scale.setScalar(sc);
+        p.rotation.y = ry;
+        this.winterEnvGroup.add(p);
+      }
+    }
+    const cabinTpl = this.furnitureTemplates.get("Winter_cabin");
+    if (cabinTpl) {
+      const cabin = cabinTpl.clone(true);
+      cabin.position.set(0, 0, 12.4);
+      cabin.rotation.y = Math.PI;
+      cabin.scale.setScalar(1.12);
+      cabin.userData.winterDoor = "to_christmas";
+      cabin.traverse((o) => {
+        o.userData.winterDoor = "to_christmas";
+      });
+      this.winterEnvGroup.add(cabin);
+      this.clickableObjects.push(cabin);
+    }
+  }
   populateCastleRoyalty() {
     const throneTpl = this.furnitureTemplates.get("Castle_throne");
     if (throneTpl) {
@@ -6237,6 +7814,120 @@ var GameWorld = class {
     this.royaltyBeaconOrb.position.set(0, 2.35, -4.45);
     this.castleEnvGroup.add(this.royaltyBeaconOrb);
   }
+  populateTrophyPedestals() {
+    const pedTpl = this.furnitureTemplates.get("Trophy_pedestal");
+    const trophyItems = SHOP_ITEMS.filter(
+      (i) => i.category === "trophy" && i.trophyModelName && i.trophyPosition
+    );
+    const brassMat = new THREE3.MeshStandardMaterial({
+      color: 15251520,
+      roughness: 0.24,
+      metalness: 0.82
+    });
+    const bulbMat = new THREE3.MeshStandardMaterial({
+      color: 16774860,
+      emissive: 16765536,
+      emissiveIntensity: 2.2,
+      roughness: 0.15
+    });
+    const placeholderMat = new THREE3.MeshStandardMaterial({
+      color: 16769154,
+      emissive: 13933348,
+      emissiveIntensity: 0.55,
+      roughness: 0.25,
+      metalness: 0.65,
+      transparent: true,
+      opacity: 0.45
+    });
+    const placeholderGeo = new THREE3.OctahedronGeometry(0.16, 0);
+    const floorGlowGeo = new THREE3.PlaneGeometry(2.6, 2.6);
+    floorGlowGeo.rotateX(-Math.PI / 2);
+    trophyItems.forEach((item, idx) => {
+      const [px, py, pz] = item.trophyPosition;
+      const elevated = Boolean(item.trophyElevated);
+      const baseY = elevated ? 0.24 : 0;
+      const pedestalRoot = new THREE3.Group();
+      pedestalRoot.position.set(px, py, pz);
+      if (pedTpl) {
+        const ped = pedTpl.clone(true);
+        ped.position.set(0, baseY, 0);
+        ped.rotation.y = item.trophyRotationY ?? 0;
+        if (elevated) ped.scale.set(1.16, 1.04, 1.16);
+        pedestalRoot.add(ped);
+      }
+      const floorGlowMat = new THREE3.MeshBasicMaterial({
+        map: this.glowTex,
+        color: elevated ? 16770180 : 16766064,
+        transparent: true,
+        opacity: 0.14,
+        blending: THREE3.AdditiveBlending,
+        depthWrite: false
+      });
+      const floorGlow = new THREE3.Mesh(floorGlowGeo, floorGlowMat);
+      floorGlow.position.set(0, elevated ? 0.255 : 0.032, 0);
+      if (elevated) floorGlow.scale.setScalar(1.32);
+      pedestalRoot.add(floorGlow);
+      const lampHeight = elevated ? 4.45 : 4.15;
+      const housing = new THREE3.Mesh(new THREE3.CylinderGeometry(0.1, 0.17, 0.28, 12), brassMat);
+      housing.position.set(0, lampHeight, 0);
+      pedestalRoot.add(housing);
+      const lens = new THREE3.Mesh(new THREE3.CylinderGeometry(0.14, 0.14, 0.04, 12), bulbMat);
+      lens.position.set(0, lampHeight - 0.14, 0);
+      pedestalRoot.add(lens);
+      const coneHeight = lampHeight - (baseY + 0.15);
+      const coneGeo = new THREE3.ConeGeometry(elevated ? 1.48 : 1.18, coneHeight, 22, 1, true);
+      const coneMat = new THREE3.MeshBasicMaterial({
+        color: elevated ? 16771222 : 16768896,
+        transparent: true,
+        opacity: 0.04,
+        blending: THREE3.AdditiveBlending,
+        depthWrite: false,
+        side: THREE3.DoubleSide
+      });
+      const coneMesh = new THREE3.Mesh(coneGeo, coneMat);
+      coneMesh.position.set(0, baseY + 0.15 + coneHeight * 0.5, 0);
+      pedestalRoot.add(coneMesh);
+      const trophyAnchor = new THREE3.Group();
+      trophyAnchor.position.set(0, baseY + (elevated ? 0.96 : 0.92), 0);
+      trophyAnchor.rotation.y = item.trophyRotationY ?? 0;
+      pedestalRoot.add(trophyAnchor);
+      const placeholderMesh = new THREE3.Mesh(placeholderGeo, placeholderMat);
+      placeholderMesh.position.set(0, 0.32, 0);
+      trophyAnchor.add(placeholderMesh);
+      const haloMat = new THREE3.SpriteMaterial({
+        map: this.glowTex,
+        color: elevated ? 16771200 : 16767352,
+        transparent: true,
+        opacity: 0,
+        blending: THREE3.AdditiveBlending,
+        depthWrite: false
+      });
+      const haloSprite = new THREE3.Sprite(haloMat);
+      haloSprite.position.set(0, baseY + 1.55, 0);
+      haloSprite.scale.setScalar(elevated ? 2.45 : 1.95);
+      haloSprite.visible = false;
+      pedestalRoot.add(haloSprite);
+      this.trophyEnvGroup.add(pedestalRoot);
+      this.trophyPedestals.set(item.id, {
+        item,
+        pedestalRoot,
+        trophyAnchor,
+        trophyMesh: null,
+        placeholderMesh,
+        coneMat,
+        floorGlowMat,
+        haloSprite,
+        haloMat,
+        position: [px, py, pz],
+        colliderRadius: elevated ? 1.55 : 0.78,
+        orreryRing1: null,
+        orreryRing2: null,
+        floatPart: null,
+        floatBaseY: 0,
+        phase: idx * 0.85
+      });
+    });
+  }
   populateMarketStalls() {
     const ringGeo = new THREE3.RingGeometry(0.68, 0.96, 30);
     ringGeo.rotateX(-Math.PI / 2);
@@ -6298,6 +7989,10 @@ var GameWorld = class {
       } else if (def.id === "castle") {
         addSampleProp(stallRoot, "Castle_crown", [0, 0.95, 0.04], 0.52, 0.2);
         addSampleProp(stallRoot, "Decor_castle_statues", [1.52, 0, 0.05], 0.52, -0.3);
+      } else if (def.id === "trophy") {
+        addSampleProp(stallRoot, "Trophy_golden_witch", [0, 0.95, 0.02], 0.48, 0.12);
+        addSampleProp(stallRoot, "Trophy_royal_crown", [-0.62, 0.95, 0.06], 0.52, 0.25);
+        addSampleProp(stallRoot, "Trophy_diamond_owl", [0.62, 0.95, 0.06], 0.48, -0.25);
       }
       stallRoot.userData.stallId = def.id;
       stallRoot.traverse((o) => {
@@ -6452,7 +8147,7 @@ var GameWorld = class {
     const activeMap = /* @__PURE__ */ new Map();
     for (const a of activeList) activeMap.set(a.spotId, a.speciesId);
     for (const [spotId, spot] of this.spots) {
-      if (spot.def.env === "christmas") continue;
+      if (spot.def.env === "christmas" || spot.def.env === "winter") continue;
       const targetSpecies = activeMap.get(spotId) ?? null;
       if (spot.activeSpecies === targetSpecies) continue;
       if (spot.activeMonsterMesh) {
@@ -6503,6 +8198,84 @@ var GameWorld = class {
         spot.beaconOrb.visible = true;
       }
     }
+  }
+  syncWinterProgress(learnedIds, masteredIds, phase) {
+    const learnedSet = new Set(learnedIds);
+    const masteredSet = new Set(masteredIds);
+    for (const spot of this.spots.values()) {
+      if (spot.def.env !== "winter") continue;
+      const isLearned = learnedSet.has(spot.def.id);
+      const isMastered = masteredSet.has(spot.def.id);
+      spot.presentDelivered = phase === "learn" ? isLearned : isMastered;
+      if (phase === "learn") {
+        if (isLearned) {
+          spot.ringMat.color.setHex(3729584);
+          spot.ringMat.opacity = 0.42;
+          spot.ringMesh.visible = true;
+          spot.beaconOrb.visible = false;
+        } else {
+          spot.ringMat.color.setHex(6088959);
+          spot.ringMat.opacity = 0.92;
+          spot.ringMesh.visible = true;
+          spot.orbMat.color.setHex(7401727);
+          spot.orbMat.emissive.setHex(3197183);
+          spot.beaconOrb.visible = true;
+        }
+      } else {
+        if (isMastered) {
+          spot.ringMat.color.setHex(3729584);
+          spot.ringMat.opacity = 0.44;
+          spot.ringMesh.visible = true;
+          spot.beaconOrb.visible = false;
+        } else {
+          spot.ringMat.color.setHex(16764744);
+          spot.ringMat.opacity = 0.94;
+          spot.ringMesh.visible = true;
+          spot.orbMat.color.setHex(16769126);
+          spot.orbMat.emissive.setHex(16754720);
+          spot.beaconOrb.visible = true;
+        }
+      }
+    }
+  }
+  triggerWinterInspectGlow(spotId) {
+    const spot = this.spots.get(spotId);
+    if (!spot) return;
+    const pos = new THREE3.Vector3(spot.def.position[0], 0.55, spot.def.position[2]);
+    this.spawnMagicBurst(pos, 18);
+    this.spawnExpandingRing(
+      new THREE3.Vector3(spot.def.position[0], 0.14, spot.def.position[2]),
+      8188671,
+      0.32,
+      2.05,
+      0.56,
+      0,
+      0.14,
+      2.4
+    );
+    this.spellBurstLight.position.set(pos.x, 1.45, pos.z);
+    this.spellBurstLight.intensity = 2.2;
+    this.spellBurstLightTimer = 0.48;
+  }
+  triggerWinterCollectAnim(spotId) {
+    const spot = this.spots.get(spotId);
+    if (!spot) return;
+    spot.happyAnimTimer = 1.65;
+    const pos = new THREE3.Vector3(spot.def.position[0], 0.3, spot.def.position[2]);
+    this.spawnMagicBurst(pos, 34);
+    this.spawnExpandingRing(
+      new THREE3.Vector3(spot.def.position[0], 0.12, spot.def.position[2]),
+      16769126,
+      0.4,
+      2.6,
+      0.78,
+      0,
+      0.16,
+      3
+    );
+    this.spellBurstLight.position.set(pos.x, 1.5, pos.z);
+    this.spellBurstLight.intensity = 3.2;
+    this.spellBurstLightTimer = 0.8;
   }
   applyOwnedShopItems(ownedIds) {
     const ownedSet = new Set(ownedIds);
@@ -6595,6 +8368,43 @@ var GameWorld = class {
             this.castleEnvGroup.add(clone);
             this.castleShopMeshes.set(item.id, clone);
           }
+        }
+      }
+    }
+    for (const [itemId, ped] of this.trophyPedestals) {
+      const owned = ownedSet.has(itemId);
+      if (owned) {
+        ped.placeholderMesh.visible = false;
+        ped.coneMat.opacity = ped.item.trophyElevated ? 0.19 : 0.145;
+        ped.floorGlowMat.opacity = ped.item.trophyElevated ? 0.65 : 0.5;
+        ped.haloSprite.visible = true;
+        ped.haloMat.opacity = ped.item.trophyElevated ? 0.56 : 0.44;
+        if (!ped.trophyMesh && ped.item.trophyModelName) {
+          const tpl = this.furnitureTemplates.get(ped.item.trophyModelName);
+          if (tpl) {
+            const clone = tpl.clone(true);
+            clone.scale.setScalar(ped.item.trophyScale ?? 1);
+            ped.trophyAnchor.add(clone);
+            ped.trophyMesh = clone;
+            ped.orreryRing1 = clone.getObjectByName("Orrery_Ring1") ?? null;
+            ped.orreryRing2 = clone.getObjectByName("Orrery_Ring2") ?? null;
+            const floatNode = clone.getObjectByName("TrophyAnim_Float") ?? clone.getObjectByName("TrophyAnim_Crown") ?? clone.getObjectByName("TrophyAnim_Feather") ?? clone.getObjectByName("TrophyAnim_Grimoire") ?? clone.getObjectByName("TrophyAnim_Egg") ?? null;
+            ped.floatPart = floatNode;
+            ped.floatBaseY = floatNode ? floatNode.position.y : 0;
+          }
+        }
+      } else {
+        ped.placeholderMesh.visible = true;
+        ped.coneMat.opacity = 0.038;
+        ped.floorGlowMat.opacity = 0.14;
+        ped.haloSprite.visible = false;
+        ped.haloMat.opacity = 0;
+        if (ped.trophyMesh) {
+          ped.trophyAnchor.remove(ped.trophyMesh);
+          ped.trophyMesh = null;
+          ped.orreryRing1 = null;
+          ped.orreryRing2 = null;
+          ped.floatPart = null;
         }
       }
     }
@@ -6958,7 +8768,8 @@ var GameWorld = class {
   }
   moveWitch(vx, vz, dt) {
     const speed = Math.hypot(vx, vz);
-    const activeBounds = this.currentEnv === "school" ? this.schoolBounds : this.currentEnv === "castle" ? this.castleBounds : this.currentEnv === "market" ? this.marketBounds : this.currentEnv === "christmas" ? this.christmasBounds : this.bounds;
+    this.fpMoving = speed > 0.01;
+    const activeBounds = this.currentEnv === "school" ? this.schoolBounds : this.currentEnv === "castle" ? this.castleBounds : this.currentEnv === "market" ? this.marketBounds : this.currentEnv === "christmas" ? this.christmasBounds : this.currentEnv === "winter" ? this.winterBounds : this.currentEnv === "trophy" ? this.trophyBounds : this.bounds;
     if (speed > 0.01) {
       let nx = this.witchRoot.position.x + vx * dt;
       let nz = this.witchRoot.position.z + vz * dt;
@@ -6990,7 +8801,20 @@ var GameWorld = class {
           nz = -4.55;
         }
       }
-      if (this.currentEnv === "market") {
+      if (this.currentEnv === "trophy") {
+        for (const ped of this.trophyPedestals.values()) {
+          const px = ped.position[0];
+          const pz = ped.position[2];
+          const dx = nx - px;
+          const dz = nz - pz;
+          const dist = Math.hypot(dx, dz);
+          const minDist = ped.colliderRadius + 0.34;
+          if (dist < minDist && dist > 1e-3) {
+            nx = px + dx / dist * minDist;
+            nz = pz + dz / dist * minDist;
+          }
+        }
+      } else if (this.currentEnv === "market") {
         for (const stall of this.marketStalls.values()) {
           const sx = stall.def.position[0];
           const sz = stall.def.position[2];
@@ -7092,15 +8916,32 @@ var GameWorld = class {
     }
     return best;
   }
+  getNearWinterDoor(maxDist = 2.45) {
+    const wx = this.witchRoot.position.x;
+    const wz = this.witchRoot.position.z;
+    if (this.currentEnv === "christmas") {
+      if (Math.hypot(wx - this.xmasWinterDoorPos.x, wz - this.xmasWinterDoorPos.z) < maxDist) {
+        return "to_winter";
+      }
+    } else if (this.currentEnv === "winter") {
+      if (Math.hypot(wx - this.winterCabinDoorPos.x, wz - this.winterCabinDoorPos.z) < maxDist) {
+        return "to_christmas";
+      }
+    }
+    return null;
+  }
+  getWinterDoorPosition(dir) {
+    return dir === "to_winter" ? this.xmasWinterDoorPos.clone() : this.winterCabinDoorPos.clone();
+  }
   findNearestActiveSpot(maxDist = 2.65) {
     if (this.currentEnv === "market") return null;
     let best = null;
-    let bestD = maxDist;
+    let bestD = this.currentEnv === "winter" ? Math.max(maxDist, 3.25) : maxDist;
     const wx = this.witchRoot.position.x;
     const wz = this.witchRoot.position.z;
     for (const spot of this.spots.values()) {
       if (spot.def.env !== this.currentEnv) continue;
-      if (this.currentEnv !== "christmas" && !spot.activeSpecies) continue;
+      if (this.currentEnv !== "christmas" && this.currentEnv !== "winter" && !spot.activeSpecies) continue;
       const d = Math.hypot(wx - spot.def.position[0], wz - spot.def.position[2]);
       if (d < bestD) {
         bestD = d;
@@ -7124,9 +8965,12 @@ var GameWorld = class {
         if (this.currentEnv === "castle" && cur.userData.royalty === true) {
           return { royalty: true };
         }
+        if (this.currentEnv === "christmas" && cur.userData.winterDoor === "to_winter" || this.currentEnv === "winter" && cur.userData.winterDoor === "to_christmas") {
+          return { winterDoor: cur.userData.winterDoor };
+        }
         if (this.currentEnv !== "market" && typeof cur.userData.spotId === "string") {
           const spot = this.spots.get(cur.userData.spotId);
-          if (spot && spot.def.env === this.currentEnv && (this.currentEnv === "christmas" || spot.activeSpecies)) {
+          if (spot && spot.def.env === this.currentEnv && (this.currentEnv === "christmas" || this.currentEnv === "winter" || spot.activeSpecies)) {
             return { spotId: cur.userData.spotId };
           }
           break;
@@ -7134,7 +8978,7 @@ var GameWorld = class {
         cur = cur.parent;
       }
     }
-    if (this.floorPlane) {
+    if (this.floorPlane && this.currentEnv !== "winter") {
       const groundHits = this.raycaster.intersectObject(this.floorPlane, false);
       if (groundHits.length > 0) {
         return { groundPoint: groundHits[0].point.clone() };
@@ -7567,6 +9411,135 @@ var GameWorld = class {
         }
       }
     }
+    if (this.currentEnv === "winter") {
+      if (this.auroraMat) {
+        this.auroraMat.uniforms.uTime.value = this.time;
+      }
+      this.xmasHearthLight.intensity = 6 + Math.sin(this.time * 3.2) * 0.45;
+      if (this.winterSnowPoints && this.winterSnowSpeeds) {
+        const posAttr = this.winterSnowPoints.geometry.getAttribute("position");
+        const arr = posAttr.array;
+        const count = this.winterSnowSpeeds.length;
+        const breezeX = Math.sin(this.time * 0.25) * 0.18;
+        for (let i = 0; i < count; i++) {
+          let x = arr[i * 3] + (breezeX + Math.sin(this.time * 0.85 + i * 0.7) * 0.24) * dt;
+          let y = arr[i * 3 + 1] - this.winterSnowSpeeds[i] * dt;
+          let z = arr[i * 3 + 2] + Math.cos(this.time * 0.65 + i * 0.5) * 0.18 * dt;
+          if (y < 0.05) y = 12.2;
+          if (x > 14) x -= 28;
+          else if (x < -14) x += 28;
+          if (z > 14) z -= 28;
+          else if (z < -14) z += 28;
+          arr[i * 3] = x;
+          arr[i * 3 + 1] = y;
+          arr[i * 3 + 2] = z;
+        }
+        posAttr.needsUpdate = true;
+      }
+      if (this.winterFrostMotes && this.winterFrostSpeeds) {
+        const posAttr = this.winterFrostMotes.geometry.getAttribute("position");
+        const arr = posAttr.array;
+        const count = this.winterFrostSpeeds.length;
+        for (let i = 0; i < count; i++) {
+          let y = arr[i * 3 + 1] - this.winterFrostSpeeds[i] * dt;
+          arr[i * 3] += Math.sin(this.time * 0.55 + i * 1.13) * 0.14 * dt;
+          arr[i * 3 + 2] += Math.cos(this.time * 0.48 + i * 0.91) * 0.12 * dt;
+          if (y < 0.2) y = 6.8;
+          arr[i * 3 + 1] = y;
+        }
+        posAttr.needsUpdate = true;
+        const frostMat = this.winterFrostMotes.material;
+        frostMat.opacity = 0.56 + Math.sin(this.time * 1.9) * 0.2;
+      }
+      if (this.winterCrystalSparkles) {
+        const glintMat = this.winterCrystalSparkles.material;
+        glintMat.opacity = 0.48 + Math.sin(this.time * 2.8) * 0.26;
+      }
+      for (const crystal of this.winterIceCrystals) {
+        if (crystal.spinSpeed > 0) {
+          crystal.mesh.rotation.y += crystal.spinSpeed * dt;
+          const bob = Math.sin(this.time * 1.45 + crystal.phase) * crystal.bobAmp;
+          crystal.mesh.position.y = crystal.baseY + bob;
+          crystal.sparkle.position.y = crystal.baseY + bob + 0.22;
+        }
+        const twinkle = 0.42 + 0.58 * (0.5 + 0.5 * Math.sin(this.time * 3.4 + crystal.phase * 2.1));
+        crystal.sparkle.material.opacity = twinkle;
+        const s = crystal.baseScale * (0.72 + twinkle * 0.48);
+        crystal.sparkle.scale.set(s, s, 1);
+      }
+      for (const spot of this.spots.values()) {
+        if (spot.def.env !== "winter") continue;
+        if (spot.happyAnimTimer > 0) {
+          spot.happyAnimTimer = Math.max(0, spot.happyAnimTimer - dt);
+          const hp = 1 - spot.happyAnimTimer / 1.65;
+          spot.furnitureGroup.position.y = Math.abs(Math.sin(hp * Math.PI * 3.5)) * 0.34 * (1 - hp * 0.35);
+          spot.furnitureGroup.rotation.y = spot.def.rotationY + Math.sin(hp * Math.PI * 5) * 0.35;
+        } else {
+          spot.furnitureGroup.position.y = 0;
+          if (spot.def.id === "winter_angel") {
+            spot.furnitureGroup.position.y = 0.08 + Math.sin(this.time * 2.4) * 0.07;
+          } else if (spot.def.id === "winter_star") {
+            spot.furnitureGroup.rotation.y = spot.def.rotationY + this.time * 0.55;
+          } else if (spot.def.id === "winter_bell") {
+            spot.furnitureGroup.rotation.z = Math.sin(this.time * 2.2) * 0.03;
+          }
+        }
+        const pulse = 0.94 + Math.sin(this.time * 3.6 + spot.def.position[0]) * 0.1;
+        spot.ringMesh.scale.set(pulse, pulse, 1);
+        if (spot.beaconOrb.visible) {
+          const baseY = spot.def.id === "winter_tree" ? 3.95 : spot.def.id === "winter_star" || spot.def.id === "winter_bell" ? 2.65 : 2.35;
+          spot.beaconOrb.position.y = baseY + Math.sin(this.time * 3.2 + spot.def.position[0]) * 0.14;
+          spot.beaconOrb.rotation.y = this.time * 2.1;
+        }
+      }
+    }
+    if (this.currentEnv === "trophy") {
+      this.xmasHearthLight.intensity = 7.4 + Math.sin(this.time * 2.2) * 0.45;
+      this.flashlightSpotLight.intensity = 46 + Math.sin(this.time * 2.8) * 3;
+      if (this.trophyDustPoints && this.trophyDustSpeeds) {
+        const posAttr = this.trophyDustPoints.geometry.getAttribute("position");
+        const arr = posAttr.array;
+        const count = this.trophyDustSpeeds.length;
+        for (let i = 0; i < count; i++) {
+          let y = arr[i * 3 + 1] + this.trophyDustSpeeds[i] * dt;
+          arr[i * 3] += Math.sin(this.time * 0.75 + i * 1.1) * 0.14 * dt;
+          arr[i * 3 + 2] += Math.cos(this.time * 0.65 + i * 0.9) * 0.12 * dt;
+          if (y > 4.6) y = 0.25;
+          arr[i * 3 + 1] = y;
+        }
+        posAttr.needsUpdate = true;
+        const dustMat = this.trophyDustPoints.material;
+        dustMat.opacity = 0.58 + Math.sin(this.time * 2.1) * 0.18;
+      }
+      for (const ped of this.trophyPedestals.values()) {
+        if (ped.trophyMesh) {
+          const shimmer = 0.9 + 0.1 * Math.sin(this.time * 2.6 + ped.phase);
+          ped.coneMat.opacity = (ped.item.trophyElevated ? 0.19 : 0.145) * shimmer;
+          ped.haloMat.opacity = (ped.item.trophyElevated ? 0.54 : 0.42) * shimmer;
+          const hs = (ped.item.trophyElevated ? 2.45 : 1.95) * (0.94 + 0.08 * Math.sin(this.time * 2.2 + ped.phase));
+          ped.haloSprite.scale.setScalar(hs);
+          if (ped.orreryRing1) {
+            ped.orreryRing1.rotation.y = this.time * 0.95;
+            ped.orreryRing1.rotation.x = Math.sin(this.time * 0.6) * 0.22;
+          }
+          if (ped.orreryRing2) {
+            ped.orreryRing2.rotation.y = -this.time * 1.45;
+            ped.orreryRing2.rotation.z = Math.cos(this.time * 0.8) * 0.25;
+          }
+          if (ped.floatPart) {
+            ped.floatPart.position.y = ped.floatBaseY + Math.sin(this.time * 2.4 + ped.phase) * 0.055;
+            if (ped.item.id === "trophy_phoenix_feather" || ped.item.id === "trophy_dragon_egg") {
+              ped.floatPart.rotation.y = this.time * 0.85 + ped.phase;
+            } else if (ped.item.id === "trophy_royal_crown") {
+              ped.floatPart.rotation.y = Math.sin(this.time * 0.9 + ped.phase) * 0.24;
+            }
+          }
+        } else {
+          ped.placeholderMesh.rotation.y = this.time * 1.2 + ped.phase;
+          ped.placeholderMesh.position.y = 0.32 + Math.sin(this.time * 2 + ped.phase) * 0.06;
+        }
+      }
+    }
     if (isTitleScreen) {
       const orbitAngle = Math.sin(this.time * 0.22) * 0.28;
       this.camera.position.set(
@@ -7575,8 +9548,17 @@ var GameWorld = class {
         Math.cos(orbitAngle) * 11.8
       );
       this.camera.lookAt(0.2, 0.7, -0.8);
+    } else if (this.currentEnv === "winter") {
+      const walkBob = this.fpMoving ? Math.sin(this.walkAnimTime * 1.15) * 0.055 : Math.sin(this.time * 1.6) * 0.012;
+      this.camera.position.set(
+        this.witchRoot.position.x,
+        this.fpEyeHeight + walkBob,
+        this.witchRoot.position.z
+      );
+      this.camera.rotation.order = "YXZ";
+      this.camera.rotation.set(this.fpPitch, this.fpYaw, 0);
     } else {
-      const maxCamX = this.currentEnv === "school" || this.currentEnv === "castle" || this.currentEnv === "market" || this.currentEnv === "christmas" ? 4.8 : 11.4;
+      const maxCamX = this.currentEnv === "school" || this.currentEnv === "castle" || this.currentEnv === "market" || this.currentEnv === "christmas" || this.currentEnv === "trophy" ? 4.8 : 11.4;
       const desiredTarget = new THREE3.Vector3(
         Math.max(-4.8, Math.min(maxCamX, this.witchRoot.position.x)),
         0.7,
@@ -7599,7 +9581,11 @@ var GameWorld = class {
     const w = window.innerWidth || 1280;
     const h = window.innerHeight || 720;
     this.camera.aspect = w / h;
-    this.camera.fov = w < h ? 54 : 44;
+    if (this.currentEnv === "winter") {
+      this.camera.fov = w < h ? 66 : 60;
+    } else {
+      this.camera.fov = w < h ? 54 : 44;
+    }
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
   }
@@ -7614,9 +9600,11 @@ var QWERTY_ROWS = [
 var MAP_NODE_COORDS = {
   home: { left: "18%", top: "72%" },
   school: { left: "21%", top: "26%" },
+  trophy: { left: "50%", top: "38%" },
   castle: { left: "79%", top: "24%" },
   market: { left: "82%", top: "72%" },
-  christmas: { left: "50%", top: "82%" }
+  christmas: { left: "39%", top: "82%" },
+  winter: { left: "63%", top: "82%" }
 };
 var MAX_SPELL_LEN = 26;
 var GameUI = class {
@@ -7641,6 +9629,17 @@ var GameUI = class {
   nearbyCta = document.getElementById("nearby-cta");
   controlsHint = document.getElementById("controls-hint");
   toastEl = document.getElementById("toast");
+  fpReticle = document.getElementById("fp-reticle");
+  fpMovePad = document.getElementById("fp-move-pad");
+  learnModal = document.getElementById("learn-modal");
+  learnModalTitle = document.getElementById("learn-modal-title");
+  learnProgressPill = document.getElementById("learn-progress-pill");
+  learnObjectPreview = document.getElementById("learn-object-preview");
+  learnEnglishWord = document.getElementById("learn-english-word");
+  learnGermanHint = document.getElementById("learn-german-hint");
+  learnClueText = document.getElementById("learn-clue-text");
+  btnLearnSpeak = document.getElementById("btn-learn-speak");
+  btnLearnConfirm = document.getElementById("btn-learn-confirm");
   spellModal = document.getElementById("spell-modal");
   spellModalTitle = document.getElementById("spell-modal-title");
   spellPreviewWrap = document.getElementById("spell-preview-wrap");
@@ -7658,14 +9657,18 @@ var GameUI = class {
   mapWitchToken = document.getElementById("map-witch-token");
   mapMetaHome = document.getElementById("map-meta-home");
   mapMetaSchool = document.getElementById("map-meta-school");
+  mapMetaTrophy = document.getElementById("map-meta-trophy");
   mapMetaCastle = document.getElementById("map-meta-castle");
   mapMetaChristmas = document.getElementById("map-meta-christmas");
+  mapMetaWinter = document.getElementById("map-meta-winter");
   mapNodes = {
     home: document.getElementById("map-node-home"),
     school: document.getElementById("map-node-school"),
+    trophy: document.getElementById("map-node-trophy"),
     castle: document.getElementById("map-node-castle"),
     market: document.getElementById("map-node-market"),
-    christmas: document.getElementById("map-node-christmas")
+    christmas: document.getElementById("map-node-christmas"),
+    winter: document.getElementById("map-node-winter")
   };
   mapTravelTimer = null;
   mapTraveling = false;
@@ -7710,13 +9713,39 @@ var GameUI = class {
   keyButtons = /* @__PURE__ */ new Map();
   royalValue = "";
   royalKeyButtons = /* @__PURE__ */ new Map();
+  keyboardUnlockAt = 0;
+  keyboardPointerDownAllowed = false;
   lastCoins = 0;
   lastEnv = "home";
+  lastWinterPhase = "learn";
   lastOwned = [];
   lastBag = [];
+  lockVirtualKeyboard(ms = 320) {
+    this.keyboardUnlockAt = performance.now() + ms;
+    this.keyboardPointerDownAllowed = false;
+  }
+  shouldBlockKeyboardClick(e) {
+    if (performance.now() < this.keyboardUnlockAt) {
+      e.preventDefault();
+      e.stopPropagation();
+      return true;
+    }
+    if (e.detail > 0 && !this.keyboardPointerDownAllowed) {
+      e.preventDefault();
+      e.stopPropagation();
+      return true;
+    }
+    this.keyboardPointerDownAllowed = false;
+    return false;
+  }
   updateDeviceCopy() {
-    if (this.lastEnv === "christmas") {
+    if (this.lastEnv === "winter") {
+      const action = this.lastWinterPhase === "learn" ? "tap an object (or press E) to LEARN its English word! \u2744\uFE0F" : "tap an object (or press E) to SPELL & collect it! \u2728";
+      this.controlsHint.textContent = this.isTouchDevice ? `Use pad to walk \u2022 Drag sky/snow to look around \u2022 ${action}` : `WASD to walk \u2022 Drag or \u2190/\u2192 to look around \u2022 ${action}`;
+    } else if (this.lastEnv === "christmas") {
       this.controlsHint.textContent = this.isTouchDevice ? "Tap the floor to walk \u2022 Tap a family member to give a Christmas present! \u{1F381}" : "WASD / Arrows to walk \u2022 Click a family member or press E to give a present! \u{1F381}";
+    } else if (this.lastEnv === "trophy") {
+      this.controlsHint.textContent = this.isTouchDevice ? "Tap the marble floor to stroll through your illuminated Trophy Hall! \u{1F3C6}" : "WASD / Arrows or Click to stroll & admire your glowing Trophies! \u{1F3C6}";
     } else if (this.lastEnv === "market") {
       this.controlsHint.textContent = this.isTouchDevice ? "Tap the square to walk \u2022 Tap a market stall to buy or sell!" : "WASD / Arrows or Click to walk \u2022 Walk to a stall and press E to trade!";
     } else if (this.lastEnv === "castle") {
@@ -7727,9 +9756,21 @@ var GameUI = class {
       this.controlsHint.textContent = "WASD / Arrows to walk \u2022 Click a sparkling object or press E to cast a spell!";
     }
   }
+  bindKeyboardContainerGuard(container) {
+    container.addEventListener("pointerdown", (e) => {
+      if (performance.now() < this.keyboardUnlockAt) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.keyboardPointerDownAllowed = false;
+        return;
+      }
+      this.keyboardPointerDownAllowed = true;
+    });
+  }
   buildVirtualKeyboard() {
     this.keyboardEl.innerHTML = "";
     this.keyButtons.clear();
+    this.bindKeyboardContainerGuard(this.keyboardEl);
     QWERTY_ROWS.forEach((row, rowIdx) => {
       const rowEl = document.createElement("div");
       rowEl.className = `vk-row vk-row-${rowIdx}`;
@@ -7740,12 +9781,18 @@ var GameUI = class {
           btn.className = "vk-key vk-backspace";
           btn.textContent = "\u232B";
           btn.setAttribute("aria-label", "Backspace");
-          btn.addEventListener("click", () => this.handleVirtualKey("BACKSPACE"));
+          btn.addEventListener("click", (e) => {
+            if (this.shouldBlockKeyboardClick(e)) return;
+            this.handleVirtualKey("BACKSPACE");
+          });
         } else {
           btn.className = "vk-key";
           btn.textContent = key.toUpperCase();
           btn.dataset.key = key;
-          btn.addEventListener("click", () => this.handleVirtualKey(key));
+          btn.addEventListener("click", (e) => {
+            if (this.shouldBlockKeyboardClick(e)) return;
+            this.handleVirtualKey(key);
+          });
         }
         this.keyButtons.set(key, btn);
         rowEl.appendChild(btn);
@@ -7758,25 +9805,37 @@ var GameUI = class {
     clearBtn.type = "button";
     clearBtn.className = "vk-key vk-utility";
     clearBtn.textContent = "Clear";
-    clearBtn.addEventListener("click", () => this.handleVirtualKey("CLEAR"));
+    clearBtn.addEventListener("click", (e) => {
+      if (this.shouldBlockKeyboardClick(e)) return;
+      this.handleVirtualKey("CLEAR");
+    });
     const spaceBtn = document.createElement("button");
     spaceBtn.type = "button";
     spaceBtn.className = "vk-key vk-space";
     spaceBtn.textContent = "Space";
-    spaceBtn.addEventListener("click", () => this.handleVirtualKey(" "));
+    spaceBtn.addEventListener("click", (e) => {
+      if (this.shouldBlockKeyboardClick(e)) return;
+      this.handleVirtualKey(" ");
+    });
     this.keyButtons.set(" ", spaceBtn);
     const hintBtn = document.createElement("button");
     hintBtn.type = "button";
     hintBtn.id = "btn-spell-hint";
     hintBtn.className = "vk-key vk-hint";
     hintBtn.textContent = "\u{1F4A1} Hint";
-    hintBtn.addEventListener("click", () => this.triggerHint());
+    hintBtn.addEventListener("click", (e) => {
+      if (this.shouldBlockKeyboardClick(e)) return;
+      this.triggerHint();
+    });
     const castBtn = document.createElement("button");
     castBtn.type = "button";
     castBtn.id = "btn-cast-spell";
     castBtn.className = "vk-key vk-cast";
     castBtn.textContent = "\u2728 Cast!";
-    castBtn.addEventListener("click", () => this.cb.onSubmitSpell(this.spellValue));
+    castBtn.addEventListener("click", (e) => {
+      if (this.shouldBlockKeyboardClick(e)) return;
+      this.cb.onSubmitSpell(this.spellValue);
+    });
     this.keyButtons.set("ENTER", castBtn);
     actionRow.append(clearBtn, spaceBtn, hintBtn, castBtn);
     this.keyboardEl.appendChild(actionRow);
@@ -7784,6 +9843,7 @@ var GameUI = class {
   buildRoyalKeyboard() {
     this.royalKeyboardEl.innerHTML = "";
     this.royalKeyButtons.clear();
+    this.bindKeyboardContainerGuard(this.royalKeyboardEl);
     QWERTY_ROWS.forEach((row, rowIdx) => {
       const rowEl = document.createElement("div");
       rowEl.className = `vk-row vk-row-${rowIdx}`;
@@ -7794,12 +9854,18 @@ var GameUI = class {
           btn.className = "vk-key vk-backspace";
           btn.textContent = "\u232B";
           btn.setAttribute("aria-label", "Backspace");
-          btn.addEventListener("click", () => this.handleRoyalKey("BACKSPACE"));
+          btn.addEventListener("click", (e) => {
+            if (this.shouldBlockKeyboardClick(e)) return;
+            this.handleRoyalKey("BACKSPACE");
+          });
         } else {
           btn.className = "vk-key";
           btn.textContent = key.toUpperCase();
           btn.dataset.key = key;
-          btn.addEventListener("click", () => this.handleRoyalKey(key));
+          btn.addEventListener("click", (e) => {
+            if (this.shouldBlockKeyboardClick(e)) return;
+            this.handleRoyalKey(key);
+          });
         }
         this.royalKeyButtons.set(key, btn);
         rowEl.appendChild(btn);
@@ -7812,25 +9878,37 @@ var GameUI = class {
     clearBtn.type = "button";
     clearBtn.className = "vk-key vk-utility";
     clearBtn.textContent = "Clear";
-    clearBtn.addEventListener("click", () => this.handleRoyalKey("CLEAR"));
+    clearBtn.addEventListener("click", (e) => {
+      if (this.shouldBlockKeyboardClick(e)) return;
+      this.handleRoyalKey("CLEAR");
+    });
     const spaceBtn = document.createElement("button");
     spaceBtn.type = "button";
     spaceBtn.className = "vk-key vk-space";
     spaceBtn.textContent = "Space";
-    spaceBtn.addEventListener("click", () => this.handleRoyalKey(" "));
+    spaceBtn.addEventListener("click", (e) => {
+      if (this.shouldBlockKeyboardClick(e)) return;
+      this.handleRoyalKey(" ");
+    });
     this.royalKeyButtons.set(" ", spaceBtn);
     const hintBtn = document.createElement("button");
     hintBtn.type = "button";
     hintBtn.id = "btn-royal-hint";
     hintBtn.className = "vk-key vk-hint";
     hintBtn.textContent = "\u{1F4A1} Hint";
-    hintBtn.addEventListener("click", () => this.triggerRoyalHint());
+    hintBtn.addEventListener("click", (e) => {
+      if (this.shouldBlockKeyboardClick(e)) return;
+      this.triggerRoyalHint();
+    });
     const tellBtn = document.createElement("button");
     tellBtn.type = "button";
     tellBtn.id = "btn-royal-submit";
     tellBtn.className = "vk-key vk-cast";
     tellBtn.textContent = "\u{1F451} Tell!";
-    tellBtn.addEventListener("click", () => this.submitRoyalInput());
+    tellBtn.addEventListener("click", (e) => {
+      if (this.shouldBlockKeyboardClick(e)) return;
+      this.submitRoyalInput();
+    });
     this.royalKeyButtons.set("ENTER", tellBtn);
     actionRow.append(clearBtn, spaceBtn, hintBtn, tellBtn);
     this.royalKeyboardEl.appendChild(actionRow);
@@ -7938,7 +10016,7 @@ var GameUI = class {
   }
   renderRoyalWord() {
     if (this.royalValue.length === 0) {
-      this.royalWordText.textContent = this.isTouchDevice ? "Tap a cleared word below..." : "Type or tap a cleared word...";
+      this.royalWordText.textContent = this.isTouchDevice ? "Tap COLOR + OBJECT (e.g. RED CHAIR) or word..." : "Type COLOR + OBJECT (e.g. RED CHAIR) or word...";
       this.royalWordDisplay.classList.add("empty");
     } else {
       this.royalWordText.textContent = this.royalValue.toUpperCase();
@@ -7985,6 +10063,34 @@ var GameUI = class {
       this.btnRoyalSpeak.classList.add("speaking");
       window.setTimeout(() => this.btnRoyalSpeak.classList.remove("speaking"), 240);
       this.cb.onSpeakRoyalHint();
+    });
+    document.getElementById("btn-close-learn").addEventListener("click", () => this.closeModals());
+    this.btnLearnSpeak.addEventListener("click", () => {
+      this.btnLearnSpeak.classList.add("speaking");
+      window.setTimeout(() => this.btnLearnSpeak.classList.remove("speaking"), 240);
+      this.cb.onSpeakLearnWord();
+    });
+    this.btnLearnConfirm.addEventListener("click", () => this.cb.onConfirmLearnWord());
+    const padBtns = this.fpMovePad.querySelectorAll("[data-fp-dir]");
+    padBtns.forEach((btn) => {
+      const dir = btn.dataset.fpDir;
+      const setPressed = (active) => {
+        btn.classList.toggle("pressed", active);
+        this.cb.onFpPadDirChange(dir, active);
+      };
+      btn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        btn.setPointerCapture?.(e.pointerId);
+        setPressed(true);
+      });
+      const release = (e) => {
+        e.stopPropagation();
+        setPressed(false);
+      };
+      btn.addEventListener("pointerup", release);
+      btn.addEventListener("pointercancel", release);
+      btn.addEventListener("lostpointercapture", () => setPressed(false));
     });
     document.getElementById("btn-close-spell").addEventListener("click", () => this.closeModals());
     this.btnSpeakWord.addEventListener("click", () => {
@@ -8079,8 +10185,10 @@ var GameUI = class {
     const prog = this.cb.getMapProgress();
     this.mapMetaHome.textContent = `Lv.1 \u2022 ${prog.homeDone}/${prog.homeTotal}`;
     this.mapMetaSchool.textContent = `Lv.2 \u2022 ${prog.schoolDone}/${prog.schoolTotal}`;
+    this.mapMetaTrophy.textContent = `Trophies \u2022 ${prog.trophyOwned}/${prog.trophyTotal}`;
     this.mapMetaCastle.textContent = `Lv.3 \u2022 ${prog.castleDone}/${prog.castleTotal}`;
     this.mapMetaChristmas.textContent = `Family \u2022 ${prog.christmasDone}/${prog.christmasTotal}`;
+    this.mapMetaWinter.textContent = prog.winterLearned < prog.winterTotal ? `Learn \u2022 ${prog.winterLearned}/${prog.winterTotal}` : `Spell \u2022 ${prog.winterDone}/${prog.winterTotal}`;
     Object.keys(this.mapNodes).forEach((loc) => {
       this.mapNodes[loc].classList.toggle("current", loc === this.lastEnv);
     });
@@ -8092,19 +10200,22 @@ var GameUI = class {
     this.mapWitchToken.style.transition = "";
     this.activeModal = "map";
     this.mapModal.classList.remove("hidden");
+    this.syncFirstPersonOverlay();
     this.cb.onModalStateChange("map");
   }
   openRoyalModal() {
     this.closeModals(true);
     this.hideToast();
     this.uiLayer.classList.add("hidden");
+    this.lockVirtualKeyboard(320);
     const kingUrl = this.cb.getFurniturePreview("Castle_king");
     const queenUrl = this.cb.getFurniturePreview("Castle_queen");
     if (kingUrl) this.royalKingImg.src = kingUrl;
     if (queenUrl) this.royalQueenImg.src = queenUrl;
     const cleared = this.cb.getRoyalClearedWords();
+    const hasCastleCleared = cleared.some((w) => w.hasColorWord && !w.reported);
     this.royalSpeaker.textContent = "\u{1F451} King & Queen";
-    this.royalDialogueText.textContent = cleared.length > 0 ? "Welcome, brave little witch! Type a word where you banished a monster (like gold bath or sofa) to earn Royal Gold!" : "Welcome, brave little witch! Catch some monsters around the Castle, School, or Home, then come back and type their words for Royal Gold!";
+    this.royalDialogueText.textContent = cleared.length > 0 ? hasCastleCleared ? 'Welcome, brave little witch! For Castle items, type COLOR + OBJECT (2 words, like "red chair" or "gold bath"). For Home & School, type the object word (like "sofa")!' : 'Welcome, brave little witch! Type a cleared word to earn Royal Gold! (Remember: Castle items need COLOR + OBJECT, like "red chair"!)' : 'Welcome, brave little witch! Catch monsters around the Castle, School, or Home, then come back and type their words (for Castle items, type COLOR + OBJECT like "red chair")!';
     this.royalValue = "";
     this.renderRoyalWord();
     this.royalHintBox.textContent = "";
@@ -8131,7 +10242,32 @@ var GameUI = class {
     for (const w of words) {
       const chip = document.createElement("span");
       chip.className = w.reported ? "royal-word-chip reported" : "royal-word-chip";
-      chip.textContent = w.reported ? `\u2713 ${w.icon} ${w.displayWord.toUpperCase()}` : `${w.icon} ???`;
+      if (w.reported) {
+        const check = document.createElement("span");
+        check.textContent = "\u2713";
+        chip.appendChild(check);
+      }
+      if (w.hasColorWord && w.colorBadgeHex) {
+        const dot = document.createElement("span");
+        dot.className = "color-swatch-dot";
+        dot.style.background = w.colorBadgeHex;
+        chip.appendChild(dot);
+      }
+      const thumbUrl = this.cb.getFurniturePreview(w.modelName, w.colorTint, w.colorMetallic);
+      if (thumbUrl) {
+        const img = document.createElement("img");
+        img.className = "royal-chip-thumb";
+        img.src = thumbUrl;
+        img.alt = w.reported ? w.displayWord : w.hasColorWord ? "Colored castle item" : "Cleared item";
+        chip.appendChild(img);
+      } else {
+        const iconSpan = document.createElement("span");
+        iconSpan.textContent = w.icon;
+        chip.appendChild(iconSpan);
+      }
+      const label = document.createElement("span");
+      label.textContent = w.reported ? w.displayWord.toUpperCase() : w.hasColorWord ? "Color + Object" : "???";
+      chip.appendChild(label);
       this.royalWordChips.appendChild(chip);
     }
   }
@@ -8187,9 +10323,15 @@ var GameUI = class {
     this.btnStart.setAttribute("data-gate", "ready");
     this.btnStart.textContent = "\u2728 Start Adventure!";
   }
+  syncFirstPersonOverlay() {
+    const showFp = this.lastEnv === "winter" && this.activeModal === null && this.titleOverlay.classList.contains("hidden");
+    this.fpReticle.classList.toggle("hidden", !showFp);
+    this.fpMovePad.classList.toggle("hidden", !showFp);
+  }
   showGameplay() {
     this.titleOverlay.classList.add("hidden");
     this.uiLayer.classList.remove("hidden");
+    this.syncFirstPersonOverlay();
   }
   getActiveModal() {
     return this.activeModal;
@@ -8197,13 +10339,27 @@ var GameUI = class {
   updateHUD(params) {
     this.lastCoins = params.coins;
     this.lastEnv = params.env;
+    this.lastWinterPhase = params.winterPhase ?? "learn";
     this.lastBag = params.bag;
     this.lastOwned = params.ownedShopItems;
     this.hudCoins.textContent = String(params.coins);
     this.hudBagCount.textContent = String(params.bag.length);
-    if (params.env === "christmas") {
+    if (params.env === "winter") {
+      if (this.lastWinterPhase === "learn") {
+        this.hudLevel.textContent = "\u2744\uFE0F Winter \u2022 Learn";
+        this.hudProgress.textContent = `(${params.winterLearnedCount ?? 0}/${params.levelTotal})`;
+      } else {
+        this.hudLevel.textContent = "\u2744\uFE0F Winter \u2022 Spell";
+        this.hudProgress.textContent = `(${params.levelDone}/${params.levelTotal})`;
+      }
+    } else if (params.env === "christmas") {
       this.hudLevel.textContent = "\u{1F384} Christmas Party";
       this.hudProgress.textContent = `(${params.levelDone}/${params.levelTotal})`;
+    } else if (params.env === "trophy") {
+      const trophyItems = SHOP_ITEMS.filter((i) => i.category === "trophy");
+      const trophyOwned = trophyItems.filter((i) => params.ownedShopItems.includes(i.id)).length;
+      this.hudLevel.textContent = "\u{1F3C6} Trophy Hall";
+      this.hudProgress.textContent = `(${trophyOwned}/${trophyItems.length})`;
     } else if (params.env === "market") {
       this.hudLevel.textContent = "3D Market";
       this.hudProgress.textContent = "";
@@ -8219,6 +10375,7 @@ var GameUI = class {
     }
     this.btnMute.textContent = params.muted ? "\u{1F507}" : "\u{1F50A}";
     this.updateDeviceCopy();
+    this.syncFirstPersonOverlay();
     if (this.activeModal === "bag") this.renderBag();
     if (this.activeModal === "stall") this.renderStall();
     if (this.activeModal === "royal") this.renderRoyalReports();
@@ -8226,12 +10383,26 @@ var GameUI = class {
       this.saveCodeDisplay.textContent = this.cb.onExportSaveCode();
     }
   }
+  setNearbyWinterDoorPrompt(dir) {
+    if (!dir || this.activeModal) {
+      this.nearbyCta.classList.add("hidden");
+      return;
+    }
+    this.nearbyCta.textContent = dir === "to_winter" ? this.isTouchDevice ? "\u2744\uFE0F Step Outside to Winter Yard!" : "\u2744\uFE0F Step Outside to Winter Yard! (E)" : this.isTouchDevice ? "\u{1F384} Enter Christmas Party Cabin" : "\u{1F384} Enter Christmas Party Cabin (E)";
+    this.nearbyCta.classList.remove("hidden");
+  }
   setNearbyPrompt(spot) {
     if (!spot || this.activeModal) {
       this.nearbyCta.classList.add("hidden");
       return;
     }
-    if (spot.env === "christmas") {
+    if (spot.env === "winter") {
+      if (this.lastWinterPhase === "learn") {
+        this.nearbyCta.textContent = this.isTouchDevice ? `\u{1F4D6} Learn Word! ${spot.icon}` : `\u{1F4D6} Learn Word! ${spot.icon} (E)`;
+      } else {
+        this.nearbyCta.textContent = this.isTouchDevice ? `\u2744\uFE0F Spell & Collect! ${spot.icon}` : `\u2744\uFE0F Spell & Collect! ${spot.icon} (E)`;
+      }
+    } else if (spot.env === "christmas") {
       this.nearbyCta.textContent = this.isTouchDevice ? `\u{1F381} Give Present! ${spot.icon}` : `\u{1F381} Give Present! ${spot.icon} (E)`;
     } else {
       this.nearbyCta.textContent = this.isTouchDevice ? `\u2728 Cast Spell! ${spot.icon}` : `\u2728 Cast Spell! ${spot.icon} (E)`;
@@ -8255,15 +10426,42 @@ var GameUI = class {
     this.nearbyCta.textContent = this.isTouchDevice ? `${stall.icon} Visit ${actionLabel}` : `${stall.icon} ${actionLabel} (E)`;
     this.nearbyCta.classList.remove("hidden");
   }
+  openLearnModal(spot, learnedCount, totalCount, alreadyLearned) {
+    this.closeModals(true);
+    this.hideToast();
+    this.uiLayer.classList.add("hidden");
+    this.learnModalTitle.textContent = `\u2744\uFE0F Winter Spellbook \u2014 Learn!`;
+    this.learnProgressPill.textContent = `\u2744\uFE0F Words Learned: ${learnedCount} / ${totalCount}`;
+    const objThumb = this.cb.getFurniturePreview(spot.modelName);
+    if (objThumb) {
+      this.learnObjectPreview.src = objThumb;
+      this.learnObjectPreview.alt = `3D model of ${spot.displayWord}`;
+    }
+    this.learnEnglishWord.textContent = spot.displayWord.toUpperCase();
+    if (spot.germanHint) {
+      this.learnGermanHint.textContent = `\u{1F1E9}\u{1F1EA} ${spot.germanHint}`;
+      this.learnGermanHint.classList.remove("hidden");
+    } else {
+      this.learnGermanHint.classList.add("hidden");
+    }
+    this.learnClueText.textContent = spot.clue;
+    this.btnLearnConfirm.textContent = alreadyLearned ? "\u2713 Already Learned \u2014 Continue!" : "\u2713 Got It! (+5 \u{1FA99})";
+    this.learnModal.classList.remove("hidden");
+    this.activeModal = "learn";
+    this.syncFirstPersonOverlay();
+    this.cb.onModalStateChange("learn");
+  }
   openSpellModal(spot, speciesId, alreadyDelivered = false) {
     this.closeModals(true);
     this.hideToast();
     this.uiLayer.classList.add("hidden");
+    this.lockVirtualKeyboard(320);
     const isChristmas = spot.env === "christmas";
-    this.spellModalTitle.textContent = isChristmas ? "\u{1F381} Give a Christmas Present!" : "\u{1FA84} Cast a Spell!";
+    const isWinter = spot.env === "winter";
+    this.spellModalTitle.textContent = isWinter ? "\u2744\uFE0F Spell the Winter Word!" : isChristmas ? "\u{1F381} Give a Christmas Present!" : "\u{1FA84} Cast a Spell!";
     const castBtn = this.keyButtons.get("ENTER");
     if (castBtn) {
-      castBtn.textContent = isChristmas ? "\u{1F381} Give Gift!" : "\u2728 Cast!";
+      castBtn.textContent = isWinter ? "\u2744\uFE0F Collect!" : isChristmas ? "\u{1F381} Give Gift!" : "\u2728 Cast!";
     }
     const objThumb = this.cb.getFurniturePreview(
       spot.modelName,
@@ -8279,7 +10477,11 @@ var GameUI = class {
       this.spellPreviewWrap.classList.add("hidden");
     }
     this.spellMonsterBadge.innerHTML = "";
-    if (isChristmas) {
+    if (isWinter) {
+      const labelSpan = document.createElement("span");
+      labelSpan.textContent = alreadyDelivered ? "\u2744\uFE0F Already Collected! Practice again!" : spot.germanHint ? `\u2744\uFE0F Phase 2: Type the English word for "${spot.germanHint}"!` : "\u2744\uFE0F Phase 2: Type the English word to collect!";
+      this.spellMonsterBadge.appendChild(labelSpan);
+    } else if (isChristmas) {
       const labelSpan = document.createElement("span");
       labelSpan.textContent = alreadyDelivered ? "\u{1F384} Present Delivered! Practice again!" : "\u{1F381} Waiting for a Christmas present!";
       this.spellMonsterBadge.appendChild(labelSpan);
@@ -8311,6 +10513,7 @@ var GameUI = class {
     this.spellFeedback.className = "spell-feedback";
     this.spellModal.classList.remove("hidden");
     this.activeModal = "spell";
+    this.syncFirstPersonOverlay();
     this.cb.onModalStateChange("spell");
   }
   updateSpellWordSteps(steps, solvedMap, colorBadgeHex) {
@@ -8382,6 +10585,7 @@ var GameUI = class {
     this.uiLayer.classList.add("hidden");
     this.activeModal = "bag";
     this.bagModal.classList.remove("hidden");
+    this.syncFirstPersonOverlay();
     this.cb.onModalStateChange("bag");
     this.renderBag();
   }
@@ -8451,6 +10655,7 @@ var GameUI = class {
     this.renderStall();
   }
   getShopItemPreviewModel(item) {
+    if (item.trophyModelName) return item.trophyModelName;
     if (item.gardenModelName) return item.gardenModelName;
     if (item.schoolModelName) return item.schoolModelName;
     if (item.castleModelName) return item.castleModelName;
@@ -8582,6 +10787,7 @@ var GameUI = class {
     this.saveCodeStatus.className = "save-status";
     this.btnCopyCode.textContent = "\u{1F4CB} Copy Code";
     this.saveModal.classList.remove("hidden");
+    this.syncFirstPersonOverlay();
     this.cb.onModalStateChange("save");
   }
   closeModals(silent = false) {
@@ -8591,6 +10797,7 @@ var GameUI = class {
       this.mapTraveling = false;
       this.mapWitchToken.classList.remove("traveling");
     }
+    this.learnModal.classList.add("hidden");
     this.spellModal.classList.add("hidden");
     this.mapModal.classList.add("hidden");
     this.royalModal.classList.add("hidden");
@@ -8598,12 +10805,15 @@ var GameUI = class {
     this.stallModal.classList.add("hidden");
     this.saveModal.classList.add("hidden");
     const wasSpell = this.activeModal === "spell";
+    const wasLearn = this.activeModal === "learn";
     this.activeModal = null;
     if (this.titleOverlay.classList.contains("hidden")) {
       this.uiLayer.classList.remove("hidden");
     }
+    this.syncFirstPersonOverlay();
     if (!silent) {
       if (wasSpell) this.cb.onCloseSpell();
+      if (wasLearn) this.cb.onCloseLearn();
       this.cb.onModalStateChange(null);
     }
   }
@@ -8637,6 +10847,7 @@ var WitchVocabGame = class {
   activeMonsters = [];
   inMarket = false;
   spellTargetSpot = null;
+  learnTargetSpot = null;
   spellSolvedWords = [];
   spellSolvedStepMap = {};
   spellHintLevel = 0;
@@ -8644,13 +10855,21 @@ var WitchVocabGame = class {
   royalHintSpotId = null;
   // Input state
   keys = /* @__PURE__ */ new Set();
+  fpPadDirs = /* @__PURE__ */ new Set();
+  fpDragActive = false;
+  fpDragPointerId = -1;
+  fpDragLastX = 0;
+  fpDragLastY = 0;
+  fpDragTotalDist = 0;
   walkTarget = null;
   pendingInteractSpotId = null;
   pendingInteractStallId = null;
   pendingInteractRoyalty = false;
+  pendingInteractWinterDoor = null;
   nearbySpot = null;
   nearbyStall = null;
   nearbyRoyalty = false;
+  nearbyWinterDoor = null;
   timer = new THREE4.Timer();
   rafId = 0;
   footstepTimer = 0;
@@ -8671,8 +10890,10 @@ var WitchVocabGame = class {
           this.openStall(this.nearbyStall.id);
         } else if (this.nearbyRoyalty) {
           this.openRoyalDialogue();
+        } else if (this.nearbyWinterDoor) {
+          this.travelTo(this.nearbyWinterDoor === "to_winter" ? "winter" : "christmas");
         } else if (this.nearbySpot) {
-          this.openSpellFor(this.nearbySpot.id);
+          this.interactWithSpot(this.nearbySpot.id);
         }
       },
       onSubmitSpell: (word) => this.submitSpell(word),
@@ -8681,6 +10902,20 @@ var WitchVocabGame = class {
         this.spellSolvedWords = [];
         this.spellSolvedStepMap = {};
         this.audio.stopSpeech();
+      },
+      onConfirmLearnWord: () => this.confirmLearnCurrentWord(),
+      onSpeakLearnWord: () => {
+        if (this.learnTargetSpot) {
+          this.audio.speakWord(this.learnTargetSpot.displayWord, true);
+        }
+      },
+      onCloseLearn: () => {
+        this.learnTargetSpot = null;
+        this.audio.stopSpeech();
+      },
+      onFpPadDirChange: (dir, active) => {
+        if (active) this.fpPadDirs.add(dir);
+        else this.fpPadDirs.delete(dir);
       },
       onRequestHint: () => this.buildNextHint(),
       onSpeakWord: () => this.speakCurrentWord(true),
@@ -8699,6 +10934,8 @@ var WitchVocabGame = class {
       getFurniturePreview: (modelName, colorTint, colorMetallic) => this.world.getFurniturePreview(modelName, colorTint, colorMetallic),
       onModalStateChange: () => {
         this.keys.clear();
+        this.fpPadDirs.clear();
+        this.fpDragActive = false;
         this.walkTarget = null;
         this.syncWindowHandle();
       }
@@ -8707,7 +10944,13 @@ var WitchVocabGame = class {
     this.registerWindowHandle();
     void this.boot();
   }
+  getWinterPhase() {
+    const winterSpots = VOCAB_SPOTS.filter((s) => s.env === "winter");
+    const learned = new Set(this.save.winterLearnedWords ?? []);
+    return winterSpots.every((s) => learned.has(s.id)) ? "spell" : "learn";
+  }
   getEnvForLevel(level) {
+    if (level === 6) return "winter";
     if (level === 5) return "christmas";
     if (level === 2) return "school";
     if (level === 3) return "castle";
@@ -8719,6 +10962,11 @@ var WitchVocabGame = class {
     this.world.setEnvironment(env);
     this.audio.setMusicTheme(env);
     this.world.syncChristmasDelivered(this.save.masteredWords);
+    this.world.syncWinterProgress(
+      this.save.winterLearnedWords ?? [],
+      this.save.masteredWords,
+      this.getWinterPhase()
+    );
   }
   async boot() {
     const [loadedSave] = await Promise.all([loadSave(), this.world.loadAssets()]);
@@ -8754,8 +11002,14 @@ var WitchVocabGame = class {
     window.addEventListener("keydown", ensureAudioUnlocked);
     window.addEventListener("keydown", (e) => {
       if (this.screen !== "playing") return;
-      if (this.ui.getActiveModal() !== null) {
-        if (e.key === "Escape") this.ui.closeModals();
+      const modal = this.ui.getActiveModal();
+      if (modal !== null) {
+        if (e.key === "Escape") {
+          this.ui.closeModals();
+        } else if (modal === "learn" && (e.key === "Enter" || e.code === "Space")) {
+          e.preventDefault();
+          this.confirmLearnCurrentWord();
+        }
         return;
       }
       const code = e.code;
@@ -8765,6 +11019,7 @@ var WitchVocabGame = class {
         this.pendingInteractSpotId = null;
         this.pendingInteractStallId = null;
         this.pendingInteractRoyalty = false;
+        this.pendingInteractWinterDoor = null;
       } else if (code === "KeyE" || code === "Space") {
         if (this.inMarket && this.nearbyStall) {
           e.preventDefault();
@@ -8772,9 +11027,12 @@ var WitchVocabGame = class {
         } else if (this.nearbyRoyalty) {
           e.preventDefault();
           this.openRoyalDialogue();
+        } else if (this.nearbyWinterDoor) {
+          e.preventDefault();
+          this.travelTo(this.nearbyWinterDoor === "to_winter" ? "winter" : "christmas");
         } else if (this.nearbySpot) {
           e.preventDefault();
-          this.openSpellFor(this.nearbySpot.id);
+          this.interactWithSpot(this.nearbySpot.id);
         }
       } else if (code === "KeyM") {
         e.preventDefault();
@@ -8787,6 +11045,15 @@ var WitchVocabGame = class {
     canvas2.addEventListener("pointerdown", (e) => {
       this.audio.unlock();
       if (this.screen !== "playing" || this.ui.getActiveModal() !== null) return;
+      if (this.world.isFirstPerson()) {
+        this.fpDragActive = true;
+        this.fpDragPointerId = e.pointerId;
+        this.fpDragLastX = e.clientX;
+        this.fpDragLastY = e.clientY;
+        this.fpDragTotalDist = 0;
+        canvas2.setPointerCapture?.(e.pointerId);
+        return;
+      }
       const pick = this.world.pickAtClientCoords(e.clientX, e.clientY);
       if (pick.stallId) {
         const interactPos = this.world.getStallInteractPosition(pick.stallId);
@@ -8796,12 +11063,14 @@ var WitchVocabGame = class {
             this.world.witchRoot.position.z - interactPos.z
           );
           if (dist < 2.65) {
+            e.preventDefault();
             this.openStall(pick.stallId);
           } else {
             this.walkTarget = interactPos;
             this.pendingInteractStallId = pick.stallId;
             this.pendingInteractSpotId = null;
             this.pendingInteractRoyalty = false;
+            this.pendingInteractWinterDoor = null;
           }
         }
       } else if (pick.royalty) {
@@ -8811,12 +11080,29 @@ var WitchVocabGame = class {
           this.world.witchRoot.position.z - interactPos.z
         );
         if (dist < 2.65) {
+          e.preventDefault();
           this.openRoyalDialogue();
         } else {
           this.walkTarget = interactPos;
           this.pendingInteractRoyalty = true;
           this.pendingInteractSpotId = null;
           this.pendingInteractStallId = null;
+          this.pendingInteractWinterDoor = null;
+        }
+      } else if (pick.winterDoor) {
+        const doorPos = this.world.getWinterDoorPosition(pick.winterDoor);
+        const dist = Math.hypot(
+          this.world.witchRoot.position.x - doorPos.x,
+          this.world.witchRoot.position.z - doorPos.z
+        );
+        if (dist < 2.8) {
+          this.travelTo(pick.winterDoor === "to_winter" ? "winter" : "christmas");
+        } else {
+          this.walkTarget = doorPos;
+          this.pendingInteractWinterDoor = pick.winterDoor;
+          this.pendingInteractSpotId = null;
+          this.pendingInteractStallId = null;
+          this.pendingInteractRoyalty = false;
         }
       } else if (pick.spotId) {
         const spotPos = this.world.getSpotPosition(pick.spotId);
@@ -8826,12 +11112,14 @@ var WitchVocabGame = class {
             this.world.witchRoot.position.z - spotPos.z
           );
           if (dist < 2.75) {
-            this.openSpellFor(pick.spotId);
+            e.preventDefault();
+            this.interactWithSpot(pick.spotId);
           } else {
             this.walkTarget = spotPos;
             this.pendingInteractSpotId = pick.spotId;
             this.pendingInteractStallId = null;
             this.pendingInteractRoyalty = false;
+            this.pendingInteractWinterDoor = null;
           }
         }
       } else if (pick.groundPoint) {
@@ -8839,8 +11127,39 @@ var WitchVocabGame = class {
         this.pendingInteractSpotId = null;
         this.pendingInteractStallId = null;
         this.pendingInteractRoyalty = false;
+        this.pendingInteractWinterDoor = null;
       }
     });
+    canvas2.addEventListener("pointermove", (e) => {
+      if (!this.fpDragActive || e.pointerId !== this.fpDragPointerId) return;
+      if (!this.world.isFirstPerson() || this.ui.getActiveModal() !== null) {
+        this.fpDragActive = false;
+        return;
+      }
+      const dx = e.clientX - this.fpDragLastX;
+      const dy = e.clientY - this.fpDragLastY;
+      this.fpDragLastX = e.clientX;
+      this.fpDragLastY = e.clientY;
+      this.fpDragTotalDist += Math.hypot(dx, dy);
+      this.world.rotateFirstPerson(-dx * 46e-4, -dy * 36e-4);
+    });
+    const endFpDrag = (e) => {
+      if (!this.fpDragActive || e.pointerId !== this.fpDragPointerId) return;
+      const wasTap = this.fpDragTotalDist < 10;
+      this.fpDragActive = false;
+      this.fpDragPointerId = -1;
+      if (wasTap && this.world.isFirstPerson() && this.screen === "playing" && this.ui.getActiveModal() === null) {
+        const pick = this.world.pickAtClientCoords(e.clientX, e.clientY);
+        if (pick.winterDoor === "to_christmas") {
+          this.travelTo("christmas");
+        } else if (pick.spotId) {
+          e.preventDefault();
+          this.interactWithSpot(pick.spotId);
+        }
+      }
+    };
+    canvas2.addEventListener("pointerup", endFpDrag);
+    canvas2.addEventListener("pointercancel", endFpDrag);
   }
   startGame() {
     this.audio.unlock();
@@ -8866,8 +11185,8 @@ var WitchVocabGame = class {
     }
     this.refreshHUD();
     this.ui.showToast(
-      this.save.currentLevel === 5 ? "\u{1F384} Welcome to the Christmas Party! Spell each family member to give them a present! \u{1F381}" : this.save.currentLevel === 3 ? "\u{1F3F0} Welcome to the Grand Castle! Spell Colors + Objects & visit the King & Queen!" : this.save.currentLevel === 2 ? "\u{1F319} Explore the Nighttime School with your flashlight! \u{1F526}" : "Find the sparkling monsters hiding in your home! \u2728",
-      3200
+      this.save.currentLevel === 6 ? this.getWinterPhase() === "learn" ? "\u2744\uFE0F Welcome to Winter Wonderland! Explore in 1st-person and learn all 10 English words! \u2728" : "\u2744\uFE0F Phase 2: Walk up to each Winter object and spell its English word to collect it! \u2728" : this.save.currentLevel === 5 ? "\u{1F384} Welcome to the Christmas Party! Spell each family member to give them a present! \u{1F381}" : this.save.currentLevel === 3 ? "\u{1F3F0} Welcome to the Grand Castle! Spell Colors + Objects & visit the King & Queen!" : this.save.currentLevel === 2 ? "\u{1F319} Explore the Nighttime School with your flashlight! \u{1F526}" : "Find the sparkling monsters hiding in your home! \u2728",
+      3400
     );
     this.syncWindowHandle();
   }
@@ -8883,9 +11202,18 @@ var WitchVocabGame = class {
       this.enterMarket();
       return;
     }
-    const targetLevel = location === "christmas" ? 5 : location === "school" ? 2 : location === "castle" ? 3 : 1;
+    if (location === "trophy") {
+      this.enterTrophyHall();
+      return;
+    }
+    const targetLevel = location === "winter" ? 6 : location === "christmas" ? 5 : location === "school" ? 2 : location === "castle" ? 3 : 1;
     this.setLevel(targetLevel);
-    if (location === "christmas") {
+    if (location === "winter") {
+      this.ui.showToast(
+        this.getWinterPhase() === "learn" ? "\u2744\uFE0F Welcome to Winter Wonderland! Walk around in 1st-person & learn all 10 words first! \u{1F4D6}" : "\u2744\uFE0F Winter Wonderland \u2014 Phase 2! Walk up to each object & spell its English word! \u2728",
+        3600
+      );
+    } else if (location === "christmas") {
       this.ui.showToast(
         "\u{1F384} Welcome to the Christmas Party! Spell each family member to give them a present! \u{1F381}",
         3400
@@ -8901,17 +11229,50 @@ var WitchVocabGame = class {
       this.ui.showToast("\u{1F3E0} Welcome back to your Cozy Witch Home! \u2728", 2600);
     }
   }
+  enterTrophyHall() {
+    this.audio.unlock();
+    this.audio.playSfx("click");
+    this.inMarket = false;
+    this.walkTarget = null;
+    this.pendingInteractSpotId = null;
+    this.pendingInteractStallId = null;
+    this.pendingInteractRoyalty = false;
+    this.pendingInteractWinterDoor = null;
+    this.nearbySpot = null;
+    this.nearbyStall = null;
+    this.nearbyRoyalty = false;
+    this.nearbyWinterDoor = null;
+    this.footstepTimer = 0.08;
+    this.world.setHighlightedStall(null);
+    this.world.setRoyaltyHighlighted(false);
+    this.ui.closeModals(true);
+    this.world.setEnvironment("trophy");
+    this.world.applyOwnedShopItems(this.save.ownedShopItems);
+    this.audio.setMusicTheme("trophy");
+    this.activeMonsters = [];
+    this.world.syncActiveMonsters([]);
+    this.refreshHUD();
+    const trophyItems = SHOP_ITEMS.filter((i) => i.category === "trophy");
+    const ownedCount = trophyItems.filter((i) => this.save.ownedShopItems.includes(i.id)).length;
+    this.ui.showToast(
+      ownedCount > 0 ? `\u{1F3C6} Welcome to your Trophy Hall! ${ownedCount}/${trophyItems.length} shining treasures displayed! \u2728` : "\u{1F3C6} Welcome to the Trophy Hall! Visit the Trophy Stall at the Magic Market to collect glowing treasures! \u2728",
+      3400
+    );
+  }
   setLevel(level) {
-    const clamped = Math.max(1, Math.min(5, Math.floor(level)));
+    const clamped = Math.max(1, Math.min(6, Math.floor(level)));
     this.save.currentLevel = clamped;
     this.inMarket = false;
     this.walkTarget = null;
     this.pendingInteractSpotId = null;
     this.pendingInteractStallId = null;
     this.pendingInteractRoyalty = false;
+    this.pendingInteractWinterDoor = null;
     this.nearbySpot = null;
     this.nearbyStall = null;
     this.nearbyRoyalty = false;
+    this.nearbyWinterDoor = null;
+    this.footstepTimer = 0.08;
     this.world.setHighlightedStall(null);
     this.world.setRoyaltyHighlighted(false);
     this.ui.closeModals(true);
@@ -8934,6 +11295,7 @@ var WitchVocabGame = class {
     this.nearbySpot = null;
     this.nearbyStall = null;
     this.nearbyRoyalty = false;
+    this.footstepTimer = 0.08;
     this.world.setRoyaltyHighlighted(false);
     this.ui.closeModals(true);
     this.world.setEnvironment("market");
@@ -8987,13 +11349,18 @@ var WitchVocabGame = class {
   getRoyalClearedWords() {
     const mastered = new Set(this.save.masteredWords);
     const claimed = new Set(this.save.royalReportsClaimed ?? []);
-    const ordered = VOCAB_SPOTS.filter((s) => s.env !== "christmas").sort((a, b) => {
+    const ordered = VOCAB_SPOTS.filter((s) => s.env !== "christmas" && s.env !== "winter").sort((a, b) => {
       const rank = (env) => env === "castle" ? 0 : env === "school" ? 1 : 2;
       return rank(a.env) - rank(b.env);
     });
     return ordered.filter((spot) => mastered.has(spot.id)).map((spot) => ({
       spotId: spot.id,
       icon: spot.icon,
+      modelName: spot.modelName,
+      colorTint: spot.colorTint,
+      colorMetallic: spot.colorMetallic,
+      colorBadgeHex: spot.colorBadgeHex,
+      hasColorWord: Boolean(spot.wordSteps && spot.wordSteps.length >= 2),
       displayWord: spot.displayWord,
       env: spot.env,
       reported: claimed.has(`word_${spot.id}`),
@@ -9034,7 +11401,8 @@ var WitchVocabGame = class {
       return "You already told the King & Queen every word you cleared! Catch more monsters for more gold!";
     }
     this.royalHintLevel = Math.min(3, this.royalHintLevel + 1);
-    const canonical = spot.wordSteps && spot.wordSteps.length >= 2 ? spot.wordSteps.map((s) => s.canonical).join(" ").toUpperCase() : spot.acceptedWords[0].toUpperCase();
+    const isColorObject = Boolean(spot.wordSteps && spot.wordSteps.length >= 2);
+    const canonical = isColorObject ? spot.wordSteps.map((s) => s.canonical).join(" ").toUpperCase() : spot.acceptedWords[0].toUpperCase();
     const maskWord = (w, level) => {
       const chars = w.split("");
       if (level === 1) {
@@ -9046,13 +11414,14 @@ var WitchVocabGame = class {
       return w;
     };
     const parts = canonical.split(" ");
+    const prefix = isColorObject ? "\u{1F3A8} Color + Object Hint" : `${spot.icon} Hint`;
     if (this.royalHintLevel === 1) {
-      return `${spot.icon} Hint: ${parts.map((p) => maskWord(p, 1)).join("   ")} (${canonical.replace(/\s/g, "").length} letters)`;
+      return `${prefix}: ${parts.map((p) => maskWord(p, 1)).join("   ")} (${isColorObject ? "2 words with space" : `${canonical.replace(/\s/g, "").length} letters`})`;
     }
     if (this.royalHintLevel === 2) {
-      return `${spot.icon} Hint: ${parts.map((p) => maskWord(p, 2)).join("   ")}`;
+      return `${prefix}: ${parts.map((p) => maskWord(p, 2)).join("   ")}`;
     }
-    return `${spot.icon} Try typing: ${canonical}`;
+    return `${isColorObject ? "\u{1F3A8} Try typing (Color + Object)" : `${spot.icon} Try typing`}: ${canonical}`;
   }
   speakRoyalHintWord(allowWhenMuted = false) {
     const spot = this.getNextUnreportedSpot();
@@ -9067,11 +11436,13 @@ var WitchVocabGame = class {
       return {
         ok: false,
         reward: 0,
-        reply: "Type a word where you banished a monster first, or tap \u{1F4A1} Hint!"
+        reply: 'Type a cleared word first (for Castle items, type COLOR + OBJECT like "red chair"), or tap \u{1F4A1} Hint!'
       };
     }
     const mastered = new Set(this.save.masteredWords);
-    const clearedSpots = VOCAB_SPOTS.filter((s) => s.env !== "christmas" && mastered.has(s.id));
+    const clearedSpots = VOCAB_SPOTS.filter(
+      (s) => s.env !== "christmas" && s.env !== "winter" && mastered.has(s.id)
+    );
     if (clearedSpots.length === 0) {
       this.audio.playSfx("error", 0.5);
       return {
@@ -9124,6 +11495,22 @@ var WitchVocabGame = class {
         reply: speakerCheer
       };
     }
+    const singleToken = cleaned.split(" ").filter(Boolean);
+    if (singleToken.length === 1) {
+      const tok = singleToken[0];
+      const partialClearedCastle = clearedSpots.find(
+        (s) => !claimed.has(`word_${s.id}`) && s.wordSteps && s.wordSteps.length >= 2 && (s.wordSteps[0].accepted.includes(tok) || s.wordSteps[1].accepted.includes(tok))
+      );
+      if (partialClearedCastle && partialClearedCastle.wordSteps) {
+        const typedColorOnly = partialClearedCastle.wordSteps[0].accepted.includes(tok);
+        this.audio.playSfx("error", 0.55);
+        return {
+          ok: false,
+          reward: 0,
+          reply: typedColorOnly ? `"You got the color!" cheers the King. "For Castle items, type COLOR + OBJECT together with a space (like 'red chair')!"` : `"Almost!" smiles the Queen. "For Castle items, type BOTH the COLOR + OBJECT with a space (like 'red chair')!"`
+        };
+      }
+    }
     const unclearedMatch = VOCAB_SPOTS.find((s) => this.matchesVocabSpot(s, cleaned));
     if (unclearedMatch) {
       this.audio.playSfx("error", 0.55);
@@ -9137,15 +11524,19 @@ var WitchVocabGame = class {
     return {
       ok: false,
       reward: 0,
-      reply: "Hmm, we did not recognize that word yet! Try spelling a word where you caught a monster, or tap \u{1F4A1} Hint!"
+      reply: 'Hmm, we did not recognize that yet! For Castle items, type COLOR + OBJECT (like "red chair"), or tap \u{1F4A1} Hint!'
     };
   }
   getMapProgress() {
     const mastered = new Set(this.save.masteredWords);
+    const learned = new Set(this.save.winterLearnedWords ?? []);
     const homeSpots = VOCAB_SPOTS.filter((s) => s.level === 1);
     const schoolSpots = VOCAB_SPOTS.filter((s) => s.level === 2);
     const castleSpots = VOCAB_SPOTS.filter((s) => s.level === 3);
     const christmasSpots = VOCAB_SPOTS.filter((s) => s.level === 5);
+    const winterSpots = VOCAB_SPOTS.filter((s) => s.level === 6);
+    const trophyItems = SHOP_ITEMS.filter((i) => i.category === "trophy");
+    const ownedSet = new Set(this.save.ownedShopItems);
     return {
       homeDone: homeSpots.filter((s) => mastered.has(s.id)).length,
       homeTotal: homeSpots.length,
@@ -9154,7 +11545,12 @@ var WitchVocabGame = class {
       castleDone: castleSpots.filter((s) => mastered.has(s.id)).length,
       castleTotal: castleSpots.length,
       christmasDone: christmasSpots.filter((s) => mastered.has(s.id)).length,
-      christmasTotal: christmasSpots.length
+      christmasTotal: christmasSpots.length,
+      winterLearned: winterSpots.filter((s) => learned.has(s.id)).length,
+      winterDone: winterSpots.filter((s) => mastered.has(s.id)).length,
+      winterTotal: winterSpots.length,
+      trophyOwned: trophyItems.filter((i) => ownedSet.has(i.id)).length,
+      trophyTotal: trophyItems.length
     };
   }
   getRoyalReportAreas() {
@@ -9233,6 +11629,7 @@ var WitchVocabGame = class {
     this.audio.playMonsterAppear(speciesId, volume);
   }
   getLevelSpots(level) {
+    if (level === 6) return VOCAB_SPOTS.filter((s) => s.level === 6);
     if (level === 5) return VOCAB_SPOTS.filter((s) => s.level === 5);
     if (level <= 1) return VOCAB_SPOTS.filter((s) => s.level === 1);
     if (level === 2) return VOCAB_SPOTS.filter((s) => s.level === 2);
@@ -9241,10 +11638,15 @@ var WitchVocabGame = class {
   }
   ensureActiveMonsters(announceDelayMs) {
     const currentEnv = this.world.currentEnv;
-    if (currentEnv === "christmas") {
+    if (currentEnv === "christmas" || currentEnv === "winter" || currentEnv === "trophy") {
       this.activeMonsters = [];
       this.world.syncActiveMonsters([]);
       this.world.syncChristmasDelivered(this.save.masteredWords);
+      this.world.syncWinterProgress(
+        this.save.winterLearnedWords ?? [],
+        this.save.masteredWords,
+        this.getWinterPhase()
+      );
       this.syncWindowHandle();
       return;
     }
@@ -9315,12 +11717,104 @@ var WitchVocabGame = class {
     if (!phrase) return;
     this.audio.speakWord(phrase, allowWhenMuted);
   }
+  interactWithSpot(spotId) {
+    const spot = VOCAB_SPOTS.find((s) => s.id === spotId);
+    if (!spot) return false;
+    if (spot.env === "winter" && this.getWinterPhase() === "learn") {
+      return this.openLearnFor(spotId);
+    }
+    return this.openSpellFor(spotId);
+  }
+  openLearnFor(spotId) {
+    const spot = VOCAB_SPOTS.find((s) => s.id === spotId && s.env === "winter");
+    if (!spot) return false;
+    this.audio.unlock();
+    this.audio.playSfx("winter_sparkle", 0.78);
+    this.world.triggerWinterInspectGlow(spot.id);
+    this.learnTargetSpot = spot;
+    this.walkTarget = null;
+    this.pendingInteractSpotId = null;
+    const winterSpots = VOCAB_SPOTS.filter((s) => s.env === "winter");
+    const learned = this.save.winterLearnedWords ?? [];
+    const alreadyLearned = learned.includes(spot.id);
+    this.ui.openLearnModal(spot, learned.length, winterSpots.length, alreadyLearned);
+    if (!this.audio.isMuted()) {
+      window.setTimeout(() => {
+        if (this.learnTargetSpot?.id === spot.id) {
+          this.audio.speakWord(spot.displayWord, false);
+        }
+      }, 360);
+    }
+    return true;
+  }
+  confirmLearnCurrentWord() {
+    const spot = this.learnTargetSpot;
+    if (!spot) return;
+    this.learnTargetSpot = null;
+    this.audio.stopSpeech();
+    this.ui.closeModals(true);
+    this.learnWinterWord(spot.id);
+  }
+  learnWinterWord(spotId) {
+    const spot = VOCAB_SPOTS.find((s) => s.id === spotId && s.env === "winter");
+    if (!spot) return false;
+    if (!this.save.winterLearnedWords) this.save.winterLearnedWords = [];
+    const isNew = !this.save.winterLearnedWords.includes(spot.id);
+    if (isNew) {
+      this.save.winterLearnedWords.push(spot.id);
+      this.save.coins += 5;
+      this.audio.playSfx("winter_glow", 0.82);
+      window.setTimeout(() => this.audio.playSfx("coin", 0.6), 240);
+    } else {
+      this.audio.playSfx("winter_sparkle", 0.68);
+    }
+    const winterSpots = VOCAB_SPOTS.filter((s) => s.env === "winter");
+    const learnedCount = winterSpots.filter((s) => this.save.winterLearnedWords.includes(s.id)).length;
+    const justFinishedLearn = isNew && learnedCount >= winterSpots.length;
+    this.world.triggerWinterCollectAnim(spot.id);
+    this.world.syncWinterProgress(
+      this.save.winterLearnedWords,
+      this.save.masteredWords,
+      this.getWinterPhase()
+    );
+    if (justFinishedLearn) {
+      window.setTimeout(() => this.audio.playSfx("level_up", 0.78), 460);
+      this.ui.showToast(
+        "\u{1F389} All 10 Winter words learned! Phase 2 unlocked: Walk up to each object and SPELL its English word! \u2744\uFE0F\u2728",
+        4800
+      );
+    } else if (isNew) {
+      this.ui.showToast(
+        `\u{1F4D6} Learned "${spot.displayWord.toUpperCase()}" (${learnedCount}/${winterSpots.length})! +5 \u{1FA99}`,
+        2600
+      );
+    }
+    this.refreshHUD();
+    saveNow(this.save);
+    return true;
+  }
+  startWinterSpellPhase() {
+    const winterSpots = VOCAB_SPOTS.filter((s) => s.env === "winter");
+    this.save.winterLearnedWords = winterSpots.map((s) => s.id);
+    this.world.syncWinterProgress(
+      this.save.winterLearnedWords,
+      this.save.masteredWords,
+      "spell"
+    );
+    this.refreshHUD();
+    saveNow(this.save);
+  }
   openSpellFor(spotId) {
     const spot = VOCAB_SPOTS.find((s) => s.id === spotId);
     if (!spot) return false;
-    if (spot.env === "christmas") {
+    if (spot.env === "christmas" || spot.env === "winter") {
       this.audio.unlock();
-      this.audio.playSfx("click", 0.6);
+      if (spot.env === "winter") {
+        this.audio.playSfx("winter_sparkle", 0.78);
+        this.world.triggerWinterInspectGlow(spot.id);
+      } else {
+        this.audio.playSfx("click", 0.6);
+      }
       this.spellTargetSpot = spot;
       this.spellSolvedWords = [];
       this.spellSolvedStepMap = {};
@@ -9530,6 +12024,41 @@ var WitchVocabGame = class {
       saveNow(this.save);
       return true;
     }
+    if (spot.env === "winter") {
+      const isFirstCollect = !this.save.masteredWords.includes(spot.id);
+      if (isFirstCollect) {
+        this.save.masteredWords.push(spot.id);
+        this.save.totalCaught += 1;
+      }
+      const winterSpots = VOCAB_SPOTS.filter((s) => s.level === 6);
+      const winterDone = winterSpots.filter((s) => this.save.masteredWords.includes(s.id)).length;
+      const justCompletedAll = isFirstCollect && winterDone >= winterSpots.length;
+      let rewardCoins = isFirstCollect ? 25 : 5;
+      if (justCompletedAll) rewardCoins += 75;
+      this.save.coins += rewardCoins;
+      this.audio.stopSpeech();
+      this.audio.playSfx("winter_glow", 0.88);
+      window.setTimeout(() => this.audio.playSfx("spell_cast", 0.54), 85);
+      window.setTimeout(() => this.audio.playSfx("coin", 0.68), 310);
+      if (justCompletedAll) {
+        window.setTimeout(() => this.audio.playSfx("level_up", 0.8), 620);
+      }
+      this.world.triggerWinterCollectAnim(spot.id);
+      this.world.syncWinterProgress(
+        this.save.winterLearnedWords ?? [],
+        this.save.masteredWords,
+        this.getWinterPhase()
+      );
+      this.spellTargetSpot = null;
+      this.spellSolvedWords = [];
+      this.spellSolvedStepMap = {};
+      this.ui.closeModals(true);
+      const toastMsg = justCompletedAll ? `\u2744\uFE0F\u{1F389} WINTER MASTER! You collected all ${winterSpots.length} Winter Wonderland words! (+${rewardCoins} \u{1FA99})` : isFirstCollect ? `\u2744\uFE0F\u2728 Collected ${spot.icon} ${spot.displayWord.toUpperCase()}! (${winterDone}/${winterSpots.length}) +${rewardCoins} \u{1FA99}` : `\u2744\uFE0F Great spelling of ${spot.displayWord.toUpperCase()}! (+${rewardCoins} \u{1FA99})`;
+      this.ui.showToast(toastMsg, justCompletedAll ? 4800 : 3e3);
+      this.refreshHUD();
+      saveNow(this.save);
+      return true;
+    }
     const idx = this.activeMonsters.findIndex((m) => m.spotId === spot.id);
     const caughtEntry = idx >= 0 ? this.activeMonsters.splice(idx, 1)[0] : null;
     const speciesId = caughtEntry?.speciesId ?? "slime";
@@ -9545,45 +12074,38 @@ var WitchVocabGame = class {
       caughtFromWord: `${spot.icon} ${spot.displayWord}`
     });
     this.save.totalCaught += 1;
-    if (!this.save.masteredWords.includes(spot.id)) {
+    const wasNewMastery = !this.save.masteredWords.includes(spot.id);
+    if (wasNewMastery) {
       this.save.masteredWords.push(spot.id);
     }
-    let leveledUp = false;
-    const prevEnv = this.world.currentEnv;
-    if (this.save.currentLevel <= 3) {
+    let justCompletedRealm = false;
+    if (wasNewMastery && this.save.currentLevel <= 3) {
       const levelSpots = this.getLevelSpots(this.save.currentLevel);
       const done = levelSpots.filter((s) => this.save.masteredWords.includes(s.id)).length;
       if (done >= levelSpots.length) {
-        this.save.currentLevel += 1;
-        leveledUp = true;
+        justCompletedRealm = true;
       }
     }
     this.spellTargetSpot = null;
     this.spellSolvedWords = [];
     this.spellSolvedStepMap = {};
     this.ui.closeModals(true);
-    const nextEnv = this.getEnvForLevel(this.save.currentLevel);
-    if (leveledUp && nextEnv !== prevEnv) {
-      this.applyLevelEnvironment(this.save.currentLevel);
-      this.world.applyOwnedShopItems(this.save.ownedShopItems);
-      this.activeMonsters = [];
-    }
-    let levelUpMsg = `\u{1F389} LEVEL UP! Welcome to Level ${this.save.currentLevel}! New words await!`;
-    if (this.save.currentLevel === 2) {
-      levelUpMsg = "\u{1F319} LEVEL UP! Welcome to Level 2: Nighttime School! Use your flashlight! \u{1F526}";
+    let levelCompleteMsg = `\u{1F389} Realm Complete! Open the Map to visit another realm or keep playing here! \u{1F5FA}\uFE0F`;
+    if (this.save.currentLevel === 1) {
+      levelCompleteMsg = "\u{1F389} Home Complete! All Home words mastered! Open the Map to visit Nighttime School or keep playing here! \u{1F5FA}\uFE0F";
+    } else if (this.save.currentLevel === 2) {
+      levelCompleteMsg = "\u{1F319} School Complete! All School words mastered! Open the Map to visit the Grand Castle! \u{1F5FA}\uFE0F";
     } else if (this.save.currentLevel === 3) {
-      levelUpMsg = "\u{1F3F0} LEVEL UP! Welcome to Level 3: The Grand Castle! Learn Colors + Objects! \u{1F451}";
-    } else if (this.save.currentLevel > 3) {
-      levelUpMsg = "\u{1F389} MASTER WITCH! All levels mastered! Tell the King & Queen! \u{1F451}";
+      levelCompleteMsg = "\u{1F3F0} Castle Complete! All Castle words mastered! Tell the King & Queen or explore the Map! \u{1F451}";
     }
     this.ui.showToast(
-      leveledUp ? levelUpMsg : `\u2728 Great spell! Caught ${species.name}!`,
-      leveledUp ? 4400 : 2800
+      justCompletedRealm ? levelCompleteMsg : `\u2728 Great spell! Caught ${species.name}!`,
+      justCompletedRealm ? 4400 : 2800
     );
-    if (leveledUp) {
+    if (justCompletedRealm) {
       window.setTimeout(() => this.audio.playSfx("level_up", 0.72), 680);
     }
-    this.ensureActiveMonsters(leveledUp ? 1180 : 1120);
+    this.ensureActiveMonsters(justCompletedRealm ? 1180 : 1120);
     this.refreshHUD();
     saveNow(this.save);
     return true;
@@ -9673,6 +12195,10 @@ var WitchVocabGame = class {
   refreshHUD() {
     const levelSpots = this.getLevelSpots(this.save.currentLevel);
     const levelDone = levelSpots.filter((s) => this.save.masteredWords.includes(s.id)).length;
+    const winterSpots = VOCAB_SPOTS.filter((s) => s.env === "winter");
+    const winterLearnedCount = winterSpots.filter(
+      (s) => (this.save.winterLearnedWords ?? []).includes(s.id)
+    ).length;
     this.ui.updateHUD({
       coins: this.save.coins,
       bag: this.save.caughtMonsters,
@@ -9680,6 +12206,8 @@ var WitchVocabGame = class {
       env: this.world.currentEnv,
       levelDone,
       levelTotal: levelSpots.length,
+      winterPhase: this.getWinterPhase(),
+      winterLearnedCount,
       ownedShopItems: this.save.ownedShopItems,
       muted: this.save.muted
     });
@@ -9701,50 +12229,96 @@ var WitchVocabGame = class {
     if (this.screen === "playing" && this.ui.getActiveModal() === null) {
       let vx = 0;
       let vz = 0;
-      if (this.keys.has("KeyW") || this.keys.has("ArrowUp")) vz -= 1;
-      if (this.keys.has("KeyS") || this.keys.has("ArrowDown")) vz += 1;
-      if (this.keys.has("KeyA") || this.keys.has("ArrowLeft")) vx -= 1;
-      if (this.keys.has("KeyD") || this.keys.has("ArrowRight")) vx += 1;
-      if (vx === 0 && vz === 0) {
-        const [gx, gz] = this.readGamepadMove();
-        vx = gx;
-        vz = gz;
-      }
       const moveSpeed = 5.4;
       let isMoving = false;
-      if (vx !== 0 || vz !== 0) {
-        const len = Math.hypot(vx, vz);
-        this.world.moveWitch(vx / len * moveSpeed, vz / len * moveSpeed, dt);
-        isMoving = true;
-      } else if (this.walkTarget) {
-        const dx = this.walkTarget.x - this.world.witchRoot.position.x;
-        const dz = this.walkTarget.z - this.world.witchRoot.position.z;
-        const dist = Math.hypot(dx, dz);
-        const stopDist = this.pendingInteractSpotId ? 2.15 : this.pendingInteractStallId || this.pendingInteractRoyalty ? 0.95 : 0.25;
-        if (dist <= stopDist) {
-          const spotToOpen = this.pendingInteractSpotId;
-          const stallToOpen = this.pendingInteractStallId;
-          const royalToOpen = this.pendingInteractRoyalty;
-          this.walkTarget = null;
-          this.pendingInteractSpotId = null;
-          this.pendingInteractStallId = null;
-          this.pendingInteractRoyalty = false;
-          this.world.moveWitch(0, 0, dt);
-          if (spotToOpen) this.openSpellFor(spotToOpen);
-          else if (stallToOpen) this.openStall(stallToOpen);
-          else if (royalToOpen) this.openRoyalDialogue();
-        } else {
-          this.world.moveWitch(dx / dist * moveSpeed, dz / dist * moveSpeed, dt);
+      const prevX = this.world.witchRoot.position.x;
+      const prevZ = this.world.witchRoot.position.z;
+      if (this.world.isFirstPerson()) {
+        if (this.keys.has("ArrowLeft")) this.world.rotateFirstPerson(2.1 * dt, 0);
+        if (this.keys.has("ArrowRight")) this.world.rotateFirstPerson(-2.1 * dt, 0);
+        let forward = 0;
+        let strafe = 0;
+        if (this.keys.has("KeyW") || this.keys.has("ArrowUp") || this.fpPadDirs.has("forward")) {
+          forward += 1;
+        }
+        if (this.keys.has("KeyS") || this.keys.has("ArrowDown") || this.fpPadDirs.has("backward")) {
+          forward -= 1;
+        }
+        if (this.keys.has("KeyA") || this.fpPadDirs.has("left")) strafe -= 1;
+        if (this.keys.has("KeyD") || this.fpPadDirs.has("right")) strafe += 1;
+        if (forward === 0 && strafe === 0) {
+          const [gx, gz] = this.readGamepadMove();
+          strafe = gx;
+          forward = -gz;
+        }
+        if (forward !== 0 || strafe !== 0) {
+          const len = Math.hypot(forward, strafe);
+          const nf = forward / len;
+          const ns = strafe / len;
+          const yaw = this.world.fpYaw;
+          vx = (-Math.sin(yaw) * nf + Math.cos(yaw) * ns) * moveSpeed;
+          vz = (-Math.cos(yaw) * nf - Math.sin(yaw) * ns) * moveSpeed;
+          this.world.moveWitch(vx, vz, dt);
           isMoving = true;
+        } else {
+          this.world.moveWitch(0, 0, dt);
         }
       } else {
-        this.world.moveWitch(0, 0, dt);
+        if (this.keys.has("KeyW") || this.keys.has("ArrowUp")) vz -= 1;
+        if (this.keys.has("KeyS") || this.keys.has("ArrowDown")) vz += 1;
+        if (this.keys.has("KeyA") || this.keys.has("ArrowLeft")) vx -= 1;
+        if (this.keys.has("KeyD") || this.keys.has("ArrowRight")) vx += 1;
+        if (vx === 0 && vz === 0) {
+          const [gx, gz] = this.readGamepadMove();
+          vx = gx;
+          vz = gz;
+        }
+        if (vx !== 0 || vz !== 0) {
+          const len = Math.hypot(vx, vz);
+          this.world.moveWitch(vx / len * moveSpeed, vz / len * moveSpeed, dt);
+          isMoving = true;
+        } else if (this.walkTarget) {
+          const dx = this.walkTarget.x - this.world.witchRoot.position.x;
+          const dz = this.walkTarget.z - this.world.witchRoot.position.z;
+          const dist = Math.hypot(dx, dz);
+          const stopDist = this.pendingInteractSpotId ? 2.15 : this.pendingInteractStallId || this.pendingInteractRoyalty || this.pendingInteractWinterDoor ? 0.95 : 0.25;
+          if (dist <= stopDist) {
+            const spotToOpen = this.pendingInteractSpotId;
+            const stallToOpen = this.pendingInteractStallId;
+            const royalToOpen = this.pendingInteractRoyalty;
+            const doorToOpen = this.pendingInteractWinterDoor;
+            this.walkTarget = null;
+            this.pendingInteractSpotId = null;
+            this.pendingInteractStallId = null;
+            this.pendingInteractRoyalty = false;
+            this.pendingInteractWinterDoor = null;
+            this.world.moveWitch(0, 0, dt);
+            if (spotToOpen) this.interactWithSpot(spotToOpen);
+            else if (stallToOpen) this.openStall(stallToOpen);
+            else if (royalToOpen) this.openRoyalDialogue();
+            else if (doorToOpen) this.travelTo(doorToOpen === "to_winter" ? "winter" : "christmas");
+          } else {
+            this.world.moveWitch(dx / dist * moveSpeed, dz / dist * moveSpeed, dt);
+            isMoving = true;
+          }
+        } else {
+          this.world.moveWitch(0, 0, dt);
+        }
       }
-      if (isMoving) {
+      const movedDist = Math.hypot(
+        this.world.witchRoot.position.x - prevX,
+        this.world.witchRoot.position.z - prevZ
+      );
+      if (isMoving && movedDist > 2e-3) {
+        const inWinter = this.world.currentEnv === "winter";
         this.footstepTimer -= dt;
         if (this.footstepTimer <= 0) {
-          this.footstepTimer = 0.3;
-          this.audio.playSfx("footstep", 0.45);
+          this.footstepTimer = inWinter ? 0.36 : 0.3;
+          if (inWinter) {
+            this.audio.playSfx("snow_footstep", 0.62);
+          } else {
+            this.audio.playSfx("footstep", 0.45);
+          }
         }
       } else {
         this.footstepTimer = 0.08;
@@ -9752,6 +12326,7 @@ var WitchVocabGame = class {
       if (this.inMarket) {
         this.nearbySpot = null;
         this.nearbyRoyalty = false;
+        this.nearbyWinterDoor = null;
         this.world.setRoyaltyHighlighted(false);
         this.nearbyStall = this.world.findNearestMarketStall(2.45);
         this.world.setHighlightedStall(this.nearbyStall?.id ?? null);
@@ -9761,6 +12336,7 @@ var WitchVocabGame = class {
         this.world.setHighlightedStall(null);
         this.nearbyRoyalty = this.world.isNearRoyalty(2.45);
         this.world.setRoyaltyHighlighted(this.nearbyRoyalty);
+        this.nearbyWinterDoor = this.world.getNearWinterDoor(2.35);
         const prevNearbyId = this.nearbySpot?.id ?? null;
         this.nearbySpot = this.world.findNearestActiveSpot(2.65);
         if (this.nearbySpot && this.nearbySpot.id !== prevNearbyId && this.pendingInteractSpotId !== this.nearbySpot.id) {
@@ -9771,11 +12347,14 @@ var WitchVocabGame = class {
         }
         if (this.nearbyRoyalty) {
           this.ui.setNearbyRoyaltyPrompt(true);
+        } else if (this.nearbyWinterDoor) {
+          this.ui.setNearbyWinterDoorPrompt(this.nearbyWinterDoor);
         } else {
           this.ui.setNearbyPrompt(this.nearbySpot);
         }
       }
     } else {
+      this.footstepTimer = 0.08;
       this.world.moveWitch(0, 0, dt);
       this.ui.setNearbyPrompt(null);
     }
@@ -9793,6 +12372,10 @@ var WitchVocabGame = class {
         env: this.world.currentEnv,
         bagCount: this.save.caughtMonsters.length,
         masteredCount: this.save.masteredWords.length,
+        winterPhase: this.getWinterPhase(),
+        winterLearnedCount: (this.save.winterLearnedWords ?? []).length,
+        winterMasteredCount: 0,
+        firstPerson: this.world.isFirstPerson(),
         activeMonsters: this.activeMonsters,
         nearbyStall: null,
         nearbyRoyalty: false,
@@ -9843,6 +12426,22 @@ var WitchVocabGame = class {
         this.syncWindowHandle();
         return targetId;
       },
+      moveToWinterSpot: (spotId) => {
+        if (this.world.currentEnv !== "winter") this.travelTo("winter");
+        const winterSpots = VOCAB_SPOTS.filter((s) => s.env === "winter");
+        const targetId = spotId ?? winterSpots[0]?.id;
+        if (!targetId) return null;
+        const pos = this.world.getSpotPosition(targetId);
+        if (!pos) return null;
+        this.world.witchRoot.position.set(pos.x, 0, Math.min(9.5, pos.z + 2.15));
+        this.world.lookAtWorldPoint(pos.x, 1.25, pos.z);
+        this.nearbySpot = this.world.findNearestActiveSpot(3.4);
+        this.ui.setNearbyPrompt(this.nearbySpot);
+        this.syncWindowHandle();
+        return targetId;
+      },
+      learnWinterWord: (spotId) => this.learnWinterWord(spotId),
+      startWinterSpellPhase: () => this.startWinterSpellPhase(),
       moveToStall: (stallId) => {
         if (!this.inMarket) this.enterMarket();
         const pos = this.world.getStallInteractPosition(stallId);
@@ -9868,7 +12467,7 @@ var WitchVocabGame = class {
       reportToRoyalty: (areaId) => this.reportToRoyalty(areaId),
       submitRoyalWord: (word) => this.submitRoyalWord(word),
       openStall: (stallId) => this.openStall(stallId),
-      openSpellFor: (spotId) => this.openSpellFor(spotId),
+      openSpellFor: (spotId) => this.interactWithSpot(spotId),
       submitSpell: (word) => this.submitSpell(word),
       sellAllMonsters: () => this.sellAllMonsters(),
       buyShopItem: (itemId) => this.buyShopItem(itemId),
@@ -9885,6 +12484,7 @@ var WitchVocabGame = class {
   }
   syncWindowHandle() {
     if (!window.game) return;
+    const winterSpots = VOCAB_SPOTS.filter((s) => s.env === "winter");
     window.game.state.screen = this.screen;
     window.game.state.score = this.save.totalCaught;
     window.game.state.coins = this.save.coins;
@@ -9892,6 +12492,14 @@ var WitchVocabGame = class {
     window.game.state.env = this.world.currentEnv;
     window.game.state.bagCount = this.save.caughtMonsters.length;
     window.game.state.masteredCount = this.save.masteredWords.length;
+    window.game.state.winterPhase = this.getWinterPhase();
+    window.game.state.winterLearnedCount = winterSpots.filter(
+      (s) => (this.save.winterLearnedWords ?? []).includes(s.id)
+    ).length;
+    window.game.state.winterMasteredCount = winterSpots.filter(
+      (s) => this.save.masteredWords.includes(s.id)
+    ).length;
+    window.game.state.firstPerson = this.world.isFirstPerson();
     window.game.state.activeMonsters = this.activeMonsters.map((m) => ({ ...m }));
     window.game.state.nearbyStall = this.nearbyStall?.id ?? null;
     window.game.state.nearbyRoyalty = this.nearbyRoyalty;
@@ -9902,6 +12510,7 @@ var WitchVocabGame = class {
     };
     window.game.state.modalOpen = this.ui.getActiveModal();
     window.game.state.bgm = this.audio.getBgmState();
+    window.game.state.winterSfx = this.audio.getWinterSfxDebug();
   }
 };
 var canvas = document.getElementById("game-canvas");

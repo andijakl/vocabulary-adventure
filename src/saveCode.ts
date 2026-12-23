@@ -112,8 +112,8 @@ export function encodeSaveCode(save: SaveData): string {
   // Byte 0: format version (4)
   bytes.push(4);
 
-  // Byte 1: level (bits 0..2, range 1..5) | muted (bit 3)
-  const levelClamped = Math.max(1, Math.min(5, Math.floor(save.currentLevel || 1)));
+  // Byte 1: level (bits 0..2, range 1..6) | muted (bit 3)
+  const levelClamped = Math.max(1, Math.min(6, Math.floor(save.currentLevel || 1)));
   bytes.push((levelClamped & 0x07) | (save.muted ? 0x08 : 0));
 
   // Varuints: coins & totalCaught
@@ -197,7 +197,7 @@ export function decodeSaveCode(rawInput: string): SaveData | null {
   if (version !== 1 && version !== 2 && version !== 3 && version !== 4) return null;
 
   const flags = bytes[offset.i++];
-  const currentLevel = Math.max(1, Math.min(5, flags & 0x07));
+  const currentLevel = Math.max(1, Math.min(6, flags & 0x07));
   const muted = (flags & 0x08) !== 0;
 
   const coins = readVarUint(bytes, offset);
@@ -292,6 +292,7 @@ export function decodeSaveCode(rawInput: string): SaveData | null {
     currentLevel,
     caughtMonsters,
     masteredWords,
+    winterLearnedWords: masteredWords.filter((id) => id.startsWith('winter_')),
     ownedShopItems,
     royalReportsClaimed,
     totalCaught: Math.max(totalCaught, caughtMonsters.length),

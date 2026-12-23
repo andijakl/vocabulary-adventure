@@ -1630,16 +1630,16 @@
     .royal-word-chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 5px;
-      max-height: 64px;
+      gap: 6px;
+      max-height: 78px;
       overflow-y: auto;
     }
 
     .royal-word-chip {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 2px 9px;
+      gap: 5px;
+      padding: 3px 9px 3px 6px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
@@ -1654,6 +1654,14 @@
       border: 1.5px solid var(--potion-emerald);
     }
 
+    .royal-chip-thumb {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+      flex-shrink: 0;
+      filter: drop-shadow(0 1px 1px rgba(43, 22, 12, 0.25));
+    }
+
     .color-swatch-dot {
       display: inline-block;
       width: 13px;
@@ -1661,6 +1669,7 @@
       border-radius: 50%;
       border: 1.5px solid rgba(43, 22, 12, 0.55);
       vertical-align: middle;
+      flex-shrink: 0;
     }
 
     @media (max-height: 480px) {
@@ -1704,11 +1713,170 @@
         font-size: 11.5px;
       }
       .royal-word-chips {
-        max-height: 36px;
+        max-height: 44px;
       }
       .royal-word-chip {
         font-size: 10.5px;
         padding: 1px 7px;
+      }
+      .royal-chip-thumb {
+        width: 18px;
+        height: 18px;
+      }
+    }
+
+    /* ---- WINTER WONDERLAND 1ST-PERSON RETICLE & TOUCH MOVE PAD ---- */
+    #fp-reticle {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: 10px;
+      height: 10px;
+      margin-left: -5px;
+      margin-top: -5px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 246, 214, 0.85);
+      background: rgba(112, 240, 255, 0.35);
+      box-shadow: 0 0 8px rgba(112, 240, 255, 0.7);
+      pointer-events: none;
+      z-index: 9;
+    }
+
+    #fp-move-pad {
+      position: fixed;
+      left: max(14px, env(safe-area-inset-left));
+      bottom: max(54px, calc(env(safe-area-inset-bottom) + 46px));
+      display: grid;
+      grid-template-columns: repeat(3, 46px);
+      grid-template-rows: repeat(3, 46px);
+      gap: 4px;
+      pointer-events: auto;
+      z-index: 12;
+    }
+
+    .fp-pad-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      border: 2px solid rgba(246, 201, 89, 0.82);
+      background: rgba(24, 18, 52, 0.68);
+      color: var(--cream);
+      font-size: 18px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: none;
+      box-shadow: 0 4px 10px rgba(8, 12, 32, 0.45);
+      backdrop-filter: blur(4px);
+    }
+
+    .fp-pad-btn:active,
+    .fp-pad-btn.pressed {
+      background: rgba(96, 175, 255, 0.65);
+      transform: scale(0.94);
+    }
+
+    /* ---- WINTER LEARN CARD MODAL ---- */
+    .learn-card-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      padding: 8px 6px 4px;
+    }
+
+    .learn-preview-box {
+      width: 148px;
+      height: 148px;
+      border-radius: 22px;
+      background: radial-gradient(circle at 50% 42%, #233c78 0%, #101c42 100%);
+      border: 3px solid var(--gold);
+      box-shadow: 0 10px 24px rgba(10, 18, 48, 0.42), inset 0 0 22px rgba(112, 224, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .learn-preview-box img {
+      width: 92%;
+      height: 92%;
+      object-fit: contain;
+    }
+
+    .learn-english-word {
+      font-family: var(--font-display);
+      font-size: clamp(30px, 5vw, 42px);
+      letter-spacing: 2px;
+      color: #2b1448;
+      margin: 2px 0 0;
+      text-shadow: 0 2px 0 rgba(255, 245, 214, 0.9);
+    }
+
+    .learn-german-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(180deg, #e7f3ff 0%, #cfe4ff 100%);
+      border: 2px solid #5b8fd9;
+      color: #163464;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 4px 14px;
+      border-radius: 999px;
+    }
+
+    .learn-clue-text {
+      font-family: var(--font-storybook);
+      font-size: 15px;
+      line-height: 1.4;
+      color: var(--ink-warm);
+      max-width: 420px;
+      margin: 2px 0 6px;
+    }
+
+    .learn-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .learn-progress-pill {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--plum-royal);
+      background: rgba(255, 246, 220, 0.8);
+      border: 1.5px solid var(--gold-antique);
+      border-radius: 999px;
+      padding: 3px 12px;
+    }
+
+    @media (max-height: 480px) {
+      .learn-preview-box {
+        width: 100px;
+        height: 100px;
+      }
+      .learn-english-word {
+        font-size: 26px;
+      }
+      .learn-clue-text {
+        font-size: 13px;
+      }
+      #fp-move-pad {
+        grid-template-columns: repeat(3, 44px);
+        grid-template-rows: repeat(3, 44px);
+        bottom: max(46px, calc(env(safe-area-inset-bottom) + 38px));
+      }
+      .fp-pad-btn {
+        width: 44px;
+        height: 44px;
+        font-size: 16px;
       }
     }
   </style>
@@ -1758,8 +1926,49 @@
     </div>
   </div>
 
+  <!-- 1st-Person Winter Exploration Reticle & Touch Movement Pad -->
+  <div id="fp-reticle" class="hidden" aria-hidden="true"></div>
+  <div id="fp-move-pad" class="hidden" role="group" aria-label="First-person movement pad">
+    <div></div>
+    <button type="button" class="fp-pad-btn" data-fp-dir="forward" aria-label="Walk forward">▲</button>
+    <div></div>
+    <button type="button" class="fp-pad-btn" data-fp-dir="left" aria-label="Strafe left">◄</button>
+    <button type="button" class="fp-pad-btn" data-fp-dir="backward" aria-label="Walk backward">▼</button>
+    <button type="button" class="fp-pad-btn" data-fp-dir="right" aria-label="Strafe right">►</button>
+    <div></div>
+    <div></div>
+    <div></div>
+  </div>
+
   <!-- Floating Toast -->
   <div id="toast"></div>
+
+  <!-- Winter Wonderland Phase 1 Learn Card Modal -->
+  <div id="learn-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="learn-modal-title" class="modal-title">❄️ Learn Winter Word!</h2>
+        <button id="btn-close-learn" class="btn-close" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="learn-card-stage">
+          <div id="learn-progress-pill" class="learn-progress-pill">❄️ Learned: 0 / 10</div>
+          <div class="learn-preview-box">
+            <img id="learn-object-preview" alt="3D Winter object preview">
+          </div>
+          <div id="learn-english-word" class="learn-english-word">SANTA</div>
+          <div id="learn-german-hint" class="learn-german-hint">🇩🇪 Weihnachtsmann</div>
+          <p id="learn-clue-text" class="learn-clue-text">
+            The jolly bearded gift-giver in a bright red suit and hat!
+          </p>
+          <div class="learn-actions">
+            <button id="btn-learn-speak" type="button" class="btn-speak">🔊 Listen</button>
+            <button id="btn-learn-confirm" type="button" class="btn-cast">✓ Got It! (+5 🪙)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Spell Casting Modal with In-Game QWERTY Keyboard -->
   <div id="spell-modal" class="modal-backdrop hidden">
@@ -1814,7 +2023,9 @@
             <path d="M 126 96 Q 190 132 252 146 Q 282 152 304 176" fill="none" stroke="#fff3c4" stroke-width="3.5" stroke-dasharray="7 7" stroke-linecap="round" opacity="0.72" />
             <path d="M 304 176 Q 355 182 374 134 Q 396 96 474 84" fill="none" stroke="#fff3c4" stroke-width="3.5" stroke-dasharray="7 7" stroke-linecap="round" opacity="0.72" />
             <path d="M 304 176 Q 378 192 435 224 Q 462 238 492 248" fill="none" stroke="#fff3c4" stroke-width="3.5" stroke-dasharray="7 7" stroke-linecap="round" opacity="0.72" />
-            <path d="M 304 176 Q 302 228 300 282" fill="none" stroke="#fff3c4" stroke-width="3.5" stroke-dasharray="7 7" stroke-linecap="round" opacity="0.78" />
+            <path d="M 304 176 Q 268 232 234 282" fill="none" stroke="#fff3c4" stroke-width="3.5" stroke-dasharray="7 7" stroke-linecap="round" opacity="0.78" />
+            <path d="M 234 282 Q 306 294 378 282" fill="none" stroke="#b6ecff" stroke-width="3.5" stroke-dasharray="7 7" stroke-linecap="round" opacity="0.86" />
+            <path d="M 304 176 Q 302 152 300 130" fill="none" stroke="#ffe169" stroke-width="3.8" stroke-dasharray="6 6" stroke-linecap="round" opacity="0.9" />
           </svg>
           <div class="map-compass">🧭</div>
 
@@ -1830,6 +2041,12 @@
             <span class="map-node-meta" id="map-meta-school">Lv.2 • 0/12</span>
           </button>
 
+          <button type="button" class="map-node" id="map-node-trophy" data-loc="trophy" style="left: 50%; top: 38%;">
+            <span class="map-node-icon">🏆</span>
+            <span class="map-node-title">Trophy Hall</span>
+            <span class="map-node-meta" id="map-meta-trophy">Trophies • 0/9</span>
+          </button>
+
           <button type="button" class="map-node" id="map-node-castle" data-loc="castle" style="left: 79%; top: 24%;">
             <span class="map-node-icon">🏰</span>
             <span class="map-node-title">Grand Castle</span>
@@ -1842,10 +2059,16 @@
             <span class="map-node-meta" id="map-meta-market">Sell &amp; Upgrades</span>
           </button>
 
-          <button type="button" class="map-node" id="map-node-christmas" data-loc="christmas" style="left: 50%; top: 82%;">
+          <button type="button" class="map-node" id="map-node-christmas" data-loc="christmas" style="left: 39%; top: 82%;">
             <span class="map-node-icon">🎄</span>
             <span class="map-node-title">Christmas Party</span>
             <span class="map-node-meta" id="map-meta-christmas">Family • 0/10</span>
+          </button>
+
+          <button type="button" class="map-node" id="map-node-winter" data-loc="winter" style="left: 63%; top: 82%;">
+            <span class="map-node-icon">❄️</span>
+            <span class="map-node-title">Winter Yard</span>
+            <span class="map-node-meta" id="map-meta-winter">Learn • 0/10</span>
           </button>
 
           <div id="map-witch-token" class="map-witch-token" style="left: 18%; top: 72%;" aria-hidden="true">🧙‍♀️</div>
@@ -1873,7 +2096,7 @@
               <button id="btn-royal-speak" type="button" class="btn-speak" title="Hear a cleared word">🔊 Listen</button>
             </div>
             <p id="royal-dialogue-text" class="royal-dialogue-text">
-              Welcome, brave little witch! Type a word where you banished a monster (like gold bath or sofa) to earn Royal Gold!
+              Welcome, brave little witch! For Castle items, type COLOR + OBJECT (2 words, like "red chair" or "gold bath"). For Home &amp; School, type the object word!
             </p>
             <div id="royal-hint-box" class="spell-hint-display hidden"></div>
           </div>
@@ -1886,7 +2109,7 @@
 
         <div class="spell-input-wrap">
           <div id="royal-word-display" class="spell-word-display empty" role="textbox" aria-readonly="true" aria-label="Word to tell King and Queen">
-            <span id="royal-word-text">Type a cleared word below...</span><span class="spell-caret" aria-hidden="true"></span>
+            <span id="royal-word-text">Type COLOR + OBJECT (e.g. RED CHAIR) or word...</span><span class="spell-caret" aria-hidden="true"></span>
           </div>
           <div id="royal-feedback" class="spell-feedback"></div>
         </div>

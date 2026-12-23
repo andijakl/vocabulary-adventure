@@ -43,7 +43,16 @@ export interface UICallbacks {
     castleTotal: number;
     christmasDone: number;
     christmasTotal: number;
+    winterLearned: number;
+    winterDone: number;
+    winterTotal: number;
+    trophyOwned: number;
+    trophyTotal: number;
   };
+  onConfirmLearnWord: () => void;
+  onSpeakLearnWord: () => void;
+  onCloseLearn: () => void;
+  onFpPadDirChange: (dir: 'forward' | 'backward' | 'left' | 'right', active: boolean) => void;
   onExportSaveCode: () => string;
   onImportSaveCode: (code: string) => { ok: boolean; message: string };
   getMonsterPreview: (speciesId: MonsterSpeciesId) => string | null;
@@ -64,9 +73,11 @@ const QWERTY_ROWS: string[][] = [
 const MAP_NODE_COORDS: Record<MapLocationId, { left: string; top: string }> = {
   home: { left: '18%', top: '72%' },
   school: { left: '21%', top: '26%' },
+  trophy: { left: '50%', top: '38%' },
   castle: { left: '79%', top: '24%' },
   market: { left: '82%', top: '72%' },
-  christmas: { left: '50%', top: '82%' },
+  christmas: { left: '39%', top: '82%' },
+  winter: { left: '63%', top: '82%' },
 };
 
 const MAX_SPELL_LEN = 26;
@@ -86,6 +97,19 @@ export class GameUI {
   private controlsHint = document.getElementById('controls-hint')!;
   private toastEl = document.getElementById('toast')!;
 
+  private fpReticle = document.getElementById('fp-reticle')!;
+  private fpMovePad = document.getElementById('fp-move-pad')!;
+
+  private learnModal = document.getElementById('learn-modal')!;
+  private learnModalTitle = document.getElementById('learn-modal-title')!;
+  private learnProgressPill = document.getElementById('learn-progress-pill')!;
+  private learnObjectPreview = document.getElementById('learn-object-preview') as HTMLImageElement;
+  private learnEnglishWord = document.getElementById('learn-english-word')!;
+  private learnGermanHint = document.getElementById('learn-german-hint')!;
+  private learnClueText = document.getElementById('learn-clue-text')!;
+  private btnLearnSpeak = document.getElementById('btn-learn-speak') as HTMLButtonElement;
+  private btnLearnConfirm = document.getElementById('btn-learn-confirm') as HTMLButtonElement;
+
   private spellModal = document.getElementById('spell-modal')!;
   private spellModalTitle = document.getElementById('spell-modal-title')!;
   private spellPreviewWrap = document.getElementById('spell-preview-wrap')!;
@@ -104,14 +128,18 @@ export class GameUI {
   private mapWitchToken = document.getElementById('map-witch-token')!;
   private mapMetaHome = document.getElementById('map-meta-home')!;
   private mapMetaSchool = document.getElementById('map-meta-school')!;
+  private mapMetaTrophy = document.getElementById('map-meta-trophy')!;
   private mapMetaCastle = document.getElementById('map-meta-castle')!;
   private mapMetaChristmas = document.getElementById('map-meta-christmas')!;
+  private mapMetaWinter = document.getElementById('map-meta-winter')!;
   private mapNodes: Record<MapLocationId, HTMLButtonElement> = {
     home: document.getElementById('map-node-home') as HTMLButtonElement,
     school: document.getElementById('map-node-school') as HTMLButtonElement,
+    trophy: document.getElementById('map-node-trophy') as HTMLButtonElement,
     castle: document.getElementById('map-node-castle') as HTMLButtonElement,
     market: document.getElementById('map-node-market') as HTMLButtonElement,
     christmas: document.getElementById('map-node-christmas') as HTMLButtonElement,
+    winter: document.getElementById('map-node-winter') as HTMLButtonElement,
   };
   private mapTravelTimer: number | null = null;
   private mapTraveling = false;
@@ -162,9 +190,12 @@ export class GameUI {
   private keyButtons = new Map<string, HTMLButtonElement>();
   private royalValue = '';
   private royalKeyButtons = new Map<string, HTMLButtonElement>();
+  private keyboardUnlockAt = 0;
+  private keyboardPointerDownAllowed = false;
 
   private lastCoins = 0;
   private lastEnv: WorldEnvId = 'home';
+  private lastWinterPhase: 'learn' | 'spell' = 'learn';
   private lastOwned: string[] = [];
   private lastBag: CaughtMonster[] = [];
 
@@ -176,11 +207,44 @@ export class GameUI {
     this.updateDeviceCopy();
   }
 
+  private lockVirtualKeyboard(ms = 320): void {
+    this.keyboardUnlockAt = performance.now() + ms;
+    this.keyboardPointerDownAllowed = false;
+  }
+
+  private shouldBlockKeyboardClick(e: MouseEvent): boolean {
+    if (performance.now() < this.keyboardUnlockAt) {
+      e.preventDefault();
+      e.stopPropagation();
+      return true;
+    }
+    // If a real pointer interaction occurred (detail > 0) and pointerdown didn't start on the keyboard after unlock, ignore it
+    if (e.detail > 0 && !this.keyboardPointerDownAllowed) {
+      e.preventDefault();
+      e.stopPropagation();
+      return true;
+    }
+    this.keyboardPointerDownAllowed = false;
+    return false;
+  }
+
   private updateDeviceCopy(): void {
-    if (this.lastEnv === 'christmas') {
+    if (this.lastEnv === 'winter') {
+      const action =
+        this.lastWinterPhase === 'learn'
+          ? 'tap an object (or press E) to LEARN its English word! ❄️'
+          : 'tap an object (or press E) to SPELL & collect it! ✨';
+      this.controlsHint.textContent = this.isTouchDevice
+        ? `Use pad to walk • Drag sky/snow to look around • ${action}`
+        : `WASD to walk • Drag or ←/→ to look around • ${action}`;
+    } else if (this.lastEnv === 'christmas') {
       this.controlsHint.textContent = this.isTouchDevice
         ? 'Tap the floor to walk • Tap a family member to give a Christmas present! 🎁'
         : 'WASD / Arrows to walk • Click a family member or press E to give a present! 🎁';
+    } else if (this.lastEnv === 'trophy') {
+      this.controlsHint.textContent = this.isTouchDevice
+        ? 'Tap the marble floor to stroll through your illuminated Trophy Hall! 🏆'
+        : 'WASD / Arrows or Click to stroll & admire your glowing Trophies! 🏆';
     } else if (this.lastEnv === 'market') {
       this.controlsHint.textContent = this.isTouchDevice
         ? 'Tap the square to walk • Tap a market stall to buy or sell!'
@@ -198,9 +262,22 @@ export class GameUI {
     }
   }
 
+  private bindKeyboardContainerGuard(container: HTMLElement): void {
+    container.addEventListener('pointerdown', (e) => {
+      if (performance.now() < this.keyboardUnlockAt) {
+        e.preventDefault();
+        e.stopPropagation();
+        this.keyboardPointerDownAllowed = false;
+        return;
+      }
+      this.keyboardPointerDownAllowed = true;
+    });
+  }
+
   private buildVirtualKeyboard(): void {
     this.keyboardEl.innerHTML = '';
     this.keyButtons.clear();
+    this.bindKeyboardContainerGuard(this.keyboardEl);
 
     QWERTY_ROWS.forEach((row, rowIdx) => {
       const rowEl = document.createElement('div');
@@ -213,12 +290,18 @@ export class GameUI {
           btn.className = 'vk-key vk-backspace';
           btn.textContent = '⌫';
           btn.setAttribute('aria-label', 'Backspace');
-          btn.addEventListener('click', () => this.handleVirtualKey('BACKSPACE'));
+          btn.addEventListener('click', (e) => {
+            if (this.shouldBlockKeyboardClick(e)) return;
+            this.handleVirtualKey('BACKSPACE');
+          });
         } else {
           btn.className = 'vk-key';
           btn.textContent = key.toUpperCase();
           btn.dataset.key = key;
-          btn.addEventListener('click', () => this.handleVirtualKey(key));
+          btn.addEventListener('click', (e) => {
+            if (this.shouldBlockKeyboardClick(e)) return;
+            this.handleVirtualKey(key);
+          });
         }
         this.keyButtons.set(key, btn);
         rowEl.appendChild(btn);
@@ -233,13 +316,19 @@ export class GameUI {
     clearBtn.type = 'button';
     clearBtn.className = 'vk-key vk-utility';
     clearBtn.textContent = 'Clear';
-    clearBtn.addEventListener('click', () => this.handleVirtualKey('CLEAR'));
+    clearBtn.addEventListener('click', (e) => {
+      if (this.shouldBlockKeyboardClick(e)) return;
+      this.handleVirtualKey('CLEAR');
+    });
 
     const spaceBtn = document.createElement('button');
     spaceBtn.type = 'button';
     spaceBtn.className = 'vk-key vk-space';
     spaceBtn.textContent = 'Space';
-    spaceBtn.addEventListener('click', () => this.handleVirtualKey(' '));
+    spaceBtn.addEventListener('click', (e) => {
+      if (this.shouldBlockKeyboardClick(e)) return;
+      this.handleVirtualKey(' ');
+    });
     this.keyButtons.set(' ', spaceBtn);
 
     const hintBtn = document.createElement('button');
@@ -247,14 +336,20 @@ export class GameUI {
     hintBtn.id = 'btn-spell-hint';
     hintBtn.className = 'vk-key vk-hint';
     hintBtn.textContent = '💡 Hint';
-    hintBtn.addEventListener('click', () => this.triggerHint());
+    hintBtn.addEventListener('click', (e) => {
+      if (this.shouldBlockKeyboardClick(e)) return;
+      this.triggerHint();
+    });
 
     const castBtn = document.createElement('button');
     castBtn.type = 'button';
     castBtn.id = 'btn-cast-spell';
     castBtn.className = 'vk-key vk-cast';
     castBtn.textContent = '✨ Cast!';
-    castBtn.addEventListener('click', () => this.cb.onSubmitSpell(this.spellValue));
+    castBtn.addEventListener('click', (e) => {
+      if (this.shouldBlockKeyboardClick(e)) return;
+      this.cb.onSubmitSpell(this.spellValue);
+    });
     this.keyButtons.set('ENTER', castBtn);
 
     actionRow.append(clearBtn, spaceBtn, hintBtn, castBtn);
@@ -264,6 +359,7 @@ export class GameUI {
   private buildRoyalKeyboard(): void {
     this.royalKeyboardEl.innerHTML = '';
     this.royalKeyButtons.clear();
+    this.bindKeyboardContainerGuard(this.royalKeyboardEl);
 
     QWERTY_ROWS.forEach((row, rowIdx) => {
       const rowEl = document.createElement('div');
@@ -276,12 +372,18 @@ export class GameUI {
           btn.className = 'vk-key vk-backspace';
           btn.textContent = '⌫';
           btn.setAttribute('aria-label', 'Backspace');
-          btn.addEventListener('click', () => this.handleRoyalKey('BACKSPACE'));
+          btn.addEventListener('click', (e) => {
+            if (this.shouldBlockKeyboardClick(e)) return;
+            this.handleRoyalKey('BACKSPACE');
+          });
         } else {
           btn.className = 'vk-key';
           btn.textContent = key.toUpperCase();
           btn.dataset.key = key;
-          btn.addEventListener('click', () => this.handleRoyalKey(key));
+          btn.addEventListener('click', (e) => {
+            if (this.shouldBlockKeyboardClick(e)) return;
+            this.handleRoyalKey(key);
+          });
         }
         this.royalKeyButtons.set(key, btn);
         rowEl.appendChild(btn);
@@ -296,13 +398,19 @@ export class GameUI {
     clearBtn.type = 'button';
     clearBtn.className = 'vk-key vk-utility';
     clearBtn.textContent = 'Clear';
-    clearBtn.addEventListener('click', () => this.handleRoyalKey('CLEAR'));
+    clearBtn.addEventListener('click', (e) => {
+      if (this.shouldBlockKeyboardClick(e)) return;
+      this.handleRoyalKey('CLEAR');
+    });
 
     const spaceBtn = document.createElement('button');
     spaceBtn.type = 'button';
     spaceBtn.className = 'vk-key vk-space';
     spaceBtn.textContent = 'Space';
-    spaceBtn.addEventListener('click', () => this.handleRoyalKey(' '));
+    spaceBtn.addEventListener('click', (e) => {
+      if (this.shouldBlockKeyboardClick(e)) return;
+      this.handleRoyalKey(' ');
+    });
     this.royalKeyButtons.set(' ', spaceBtn);
 
     const hintBtn = document.createElement('button');
@@ -310,14 +418,20 @@ export class GameUI {
     hintBtn.id = 'btn-royal-hint';
     hintBtn.className = 'vk-key vk-hint';
     hintBtn.textContent = '💡 Hint';
-    hintBtn.addEventListener('click', () => this.triggerRoyalHint());
+    hintBtn.addEventListener('click', (e) => {
+      if (this.shouldBlockKeyboardClick(e)) return;
+      this.triggerRoyalHint();
+    });
 
     const tellBtn = document.createElement('button');
     tellBtn.type = 'button';
     tellBtn.id = 'btn-royal-submit';
     tellBtn.className = 'vk-key vk-cast';
     tellBtn.textContent = '👑 Tell!';
-    tellBtn.addEventListener('click', () => this.submitRoyalInput());
+    tellBtn.addEventListener('click', (e) => {
+      if (this.shouldBlockKeyboardClick(e)) return;
+      this.submitRoyalInput();
+    });
     this.royalKeyButtons.set('ENTER', tellBtn);
 
     actionRow.append(clearBtn, spaceBtn, hintBtn, tellBtn);
@@ -453,8 +567,8 @@ export class GameUI {
   private renderRoyalWord(): void {
     if (this.royalValue.length === 0) {
       this.royalWordText.textContent = this.isTouchDevice
-        ? 'Tap a cleared word below...'
-        : 'Type or tap a cleared word...';
+        ? 'Tap COLOR + OBJECT (e.g. RED CHAIR) or word...'
+        : 'Type COLOR + OBJECT (e.g. RED CHAIR) or word...';
       this.royalWordDisplay.classList.add('empty');
     } else {
       this.royalWordText.textContent = this.royalValue.toUpperCase();
@@ -511,6 +625,38 @@ export class GameUI {
       this.btnRoyalSpeak.classList.add('speaking');
       window.setTimeout(() => this.btnRoyalSpeak.classList.remove('speaking'), 240);
       this.cb.onSpeakRoyalHint();
+    });
+
+    // Learn Card modal buttons
+    document.getElementById('btn-close-learn')!.addEventListener('click', () => this.closeModals());
+    this.btnLearnSpeak.addEventListener('click', () => {
+      this.btnLearnSpeak.classList.add('speaking');
+      window.setTimeout(() => this.btnLearnSpeak.classList.remove('speaking'), 240);
+      this.cb.onSpeakLearnWord();
+    });
+    this.btnLearnConfirm.addEventListener('click', () => this.cb.onConfirmLearnWord());
+
+    // First-person touch movement pad (pointer hold)
+    const padBtns = this.fpMovePad.querySelectorAll<HTMLButtonElement>('[data-fp-dir]');
+    padBtns.forEach((btn) => {
+      const dir = btn.dataset.fpDir as 'forward' | 'backward' | 'left' | 'right';
+      const setPressed = (active: boolean) => {
+        btn.classList.toggle('pressed', active);
+        this.cb.onFpPadDirChange(dir, active);
+      };
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        btn.setPointerCapture?.(e.pointerId);
+        setPressed(true);
+      });
+      const release = (e: PointerEvent) => {
+        e.stopPropagation();
+        setPressed(false);
+      };
+      btn.addEventListener('pointerup', release);
+      btn.addEventListener('pointercancel', release);
+      btn.addEventListener('lostpointercapture', () => setPressed(false));
     });
 
     // Spell modal close & speaker button
@@ -621,8 +767,13 @@ export class GameUI {
     const prog = this.cb.getMapProgress();
     this.mapMetaHome.textContent = `Lv.1 • ${prog.homeDone}/${prog.homeTotal}`;
     this.mapMetaSchool.textContent = `Lv.2 • ${prog.schoolDone}/${prog.schoolTotal}`;
+    this.mapMetaTrophy.textContent = `Trophies • ${prog.trophyOwned}/${prog.trophyTotal}`;
     this.mapMetaCastle.textContent = `Lv.3 • ${prog.castleDone}/${prog.castleTotal}`;
     this.mapMetaChristmas.textContent = `Family • ${prog.christmasDone}/${prog.christmasTotal}`;
+    this.mapMetaWinter.textContent =
+      prog.winterLearned < prog.winterTotal
+        ? `Learn • ${prog.winterLearned}/${prog.winterTotal}`
+        : `Spell • ${prog.winterDone}/${prog.winterTotal}`;
 
     (Object.keys(this.mapNodes) as MapLocationId[]).forEach((loc) => {
       this.mapNodes[loc].classList.toggle('current', loc === this.lastEnv);
@@ -637,6 +788,7 @@ export class GameUI {
 
     this.activeModal = 'map';
     this.mapModal.classList.remove('hidden');
+    this.syncFirstPersonOverlay();
     this.cb.onModalStateChange('map');
   }
 
@@ -644,6 +796,7 @@ export class GameUI {
     this.closeModals(true);
     this.hideToast();
     this.uiLayer.classList.add('hidden');
+    this.lockVirtualKeyboard(320);
 
     const kingUrl = this.cb.getFurniturePreview('Castle_king');
     const queenUrl = this.cb.getFurniturePreview('Castle_queen');
@@ -651,11 +804,14 @@ export class GameUI {
     if (queenUrl) this.royalQueenImg.src = queenUrl;
 
     const cleared = this.cb.getRoyalClearedWords();
+    const hasCastleCleared = cleared.some((w) => w.hasColorWord && !w.reported);
     this.royalSpeaker.textContent = '👑 King & Queen';
     this.royalDialogueText.textContent =
       cleared.length > 0
-        ? 'Welcome, brave little witch! Type a word where you banished a monster (like gold bath or sofa) to earn Royal Gold!'
-        : 'Welcome, brave little witch! Catch some monsters around the Castle, School, or Home, then come back and type their words for Royal Gold!';
+        ? hasCastleCleared
+          ? 'Welcome, brave little witch! For Castle items, type COLOR + OBJECT (2 words, like "red chair" or "gold bath"). For Home & School, type the object word (like "sofa")!'
+          : 'Welcome, brave little witch! Type a cleared word to earn Royal Gold! (Remember: Castle items need COLOR + OBJECT, like "red chair"!)'
+        : 'Welcome, brave little witch! Catch monsters around the Castle, School, or Home, then come back and type their words (for Castle items, type COLOR + OBJECT like "red chair")!';
 
     this.royalValue = '';
     this.renderRoyalWord();
@@ -687,7 +843,41 @@ export class GameUI {
     for (const w of words) {
       const chip = document.createElement('span');
       chip.className = w.reported ? 'royal-word-chip reported' : 'royal-word-chip';
-      chip.textContent = w.reported ? `✓ ${w.icon} ${w.displayWord.toUpperCase()}` : `${w.icon} ???`;
+
+      if (w.reported) {
+        const check = document.createElement('span');
+        check.textContent = '✓';
+        chip.appendChild(check);
+      }
+
+      if (w.hasColorWord && w.colorBadgeHex) {
+        const dot = document.createElement('span');
+        dot.className = 'color-swatch-dot';
+        dot.style.background = w.colorBadgeHex;
+        chip.appendChild(dot);
+      }
+
+      const thumbUrl = this.cb.getFurniturePreview(w.modelName, w.colorTint, w.colorMetallic);
+      if (thumbUrl) {
+        const img = document.createElement('img');
+        img.className = 'royal-chip-thumb';
+        img.src = thumbUrl;
+        img.alt = w.reported ? w.displayWord : w.hasColorWord ? 'Colored castle item' : 'Cleared item';
+        chip.appendChild(img);
+      } else {
+        const iconSpan = document.createElement('span');
+        iconSpan.textContent = w.icon;
+        chip.appendChild(iconSpan);
+      }
+
+      const label = document.createElement('span');
+      label.textContent = w.reported
+        ? w.displayWord.toUpperCase()
+        : w.hasColorWord
+          ? 'Color + Object'
+          : '???';
+      chip.appendChild(label);
+
       this.royalWordChips.appendChild(chip);
     }
   }
@@ -749,9 +939,19 @@ export class GameUI {
     this.btnStart.textContent = '✨ Start Adventure!';
   }
 
+  public syncFirstPersonOverlay(): void {
+    const showFp =
+      this.lastEnv === 'winter' &&
+      this.activeModal === null &&
+      this.titleOverlay.classList.contains('hidden');
+    this.fpReticle.classList.toggle('hidden', !showFp);
+    this.fpMovePad.classList.toggle('hidden', !showFp);
+  }
+
   public showGameplay(): void {
     this.titleOverlay.classList.add('hidden');
     this.uiLayer.classList.remove('hidden');
+    this.syncFirstPersonOverlay();
   }
 
   public getActiveModal(): string | null {
@@ -765,20 +965,36 @@ export class GameUI {
     env: WorldEnvId;
     levelDone: number;
     levelTotal: number;
+    winterPhase?: 'learn' | 'spell';
+    winterLearnedCount?: number;
     ownedShopItems: string[];
     muted: boolean;
   }): void {
     this.lastCoins = params.coins;
     this.lastEnv = params.env;
+    this.lastWinterPhase = params.winterPhase ?? 'learn';
     this.lastBag = params.bag;
     this.lastOwned = params.ownedShopItems;
 
     this.hudCoins.textContent = String(params.coins);
     this.hudBagCount.textContent = String(params.bag.length);
 
-    if (params.env === 'christmas') {
+    if (params.env === 'winter') {
+      if (this.lastWinterPhase === 'learn') {
+        this.hudLevel.textContent = '❄️ Winter • Learn';
+        this.hudProgress.textContent = `(${params.winterLearnedCount ?? 0}/${params.levelTotal})`;
+      } else {
+        this.hudLevel.textContent = '❄️ Winter • Spell';
+        this.hudProgress.textContent = `(${params.levelDone}/${params.levelTotal})`;
+      }
+    } else if (params.env === 'christmas') {
       this.hudLevel.textContent = '🎄 Christmas Party';
       this.hudProgress.textContent = `(${params.levelDone}/${params.levelTotal})`;
+    } else if (params.env === 'trophy') {
+      const trophyItems = SHOP_ITEMS.filter((i) => i.category === 'trophy');
+      const trophyOwned = trophyItems.filter((i) => params.ownedShopItems.includes(i.id)).length;
+      this.hudLevel.textContent = '🏆 Trophy Hall';
+      this.hudProgress.textContent = `(${trophyOwned}/${trophyItems.length})`;
     } else if (params.env === 'market') {
       this.hudLevel.textContent = '3D Market';
       this.hudProgress.textContent = '';
@@ -795,6 +1011,7 @@ export class GameUI {
 
     this.btnMute.textContent = params.muted ? '🔇' : '🔊';
     this.updateDeviceCopy();
+    this.syncFirstPersonOverlay();
 
     if (this.activeModal === 'bag') this.renderBag();
     if (this.activeModal === 'stall') this.renderStall();
@@ -804,12 +1021,38 @@ export class GameUI {
     }
   }
 
+  public setNearbyWinterDoorPrompt(dir: 'to_winter' | 'to_christmas' | null): void {
+    if (!dir || this.activeModal) {
+      this.nearbyCta.classList.add('hidden');
+      return;
+    }
+    this.nearbyCta.textContent =
+      dir === 'to_winter'
+        ? this.isTouchDevice
+          ? '❄️ Step Outside to Winter Yard!'
+          : '❄️ Step Outside to Winter Yard! (E)'
+        : this.isTouchDevice
+          ? '🎄 Enter Christmas Party Cabin'
+          : '🎄 Enter Christmas Party Cabin (E)';
+    this.nearbyCta.classList.remove('hidden');
+  }
+
   public setNearbyPrompt(spot: VocabSpotDef | null): void {
     if (!spot || this.activeModal) {
       this.nearbyCta.classList.add('hidden');
       return;
     }
-    if (spot.env === 'christmas') {
+    if (spot.env === 'winter') {
+      if (this.lastWinterPhase === 'learn') {
+        this.nearbyCta.textContent = this.isTouchDevice
+          ? `📖 Learn Word! ${spot.icon}`
+          : `📖 Learn Word! ${spot.icon} (E)`;
+      } else {
+        this.nearbyCta.textContent = this.isTouchDevice
+          ? `❄️ Spell & Collect! ${spot.icon}`
+          : `❄️ Spell & Collect! ${spot.icon} (E)`;
+      }
+    } else if (spot.env === 'christmas') {
       this.nearbyCta.textContent = this.isTouchDevice
         ? `🎁 Give Present! ${spot.icon}`
         : `🎁 Give Present! ${spot.icon} (E)`;
@@ -844,6 +1087,43 @@ export class GameUI {
     this.nearbyCta.classList.remove('hidden');
   }
 
+  public openLearnModal(
+    spot: VocabSpotDef,
+    learnedCount: number,
+    totalCount: number,
+    alreadyLearned: boolean
+  ): void {
+    this.closeModals(true);
+    this.hideToast();
+    this.uiLayer.classList.add('hidden');
+
+    this.learnModalTitle.textContent = `❄️ Winter Spellbook — Learn!`;
+    this.learnProgressPill.textContent = `❄️ Words Learned: ${learnedCount} / ${totalCount}`;
+
+    const objThumb = this.cb.getFurniturePreview(spot.modelName);
+    if (objThumb) {
+      this.learnObjectPreview.src = objThumb;
+      this.learnObjectPreview.alt = `3D model of ${spot.displayWord}`;
+    }
+
+    this.learnEnglishWord.textContent = spot.displayWord.toUpperCase();
+    if (spot.germanHint) {
+      this.learnGermanHint.textContent = `🇩🇪 ${spot.germanHint}`;
+      this.learnGermanHint.classList.remove('hidden');
+    } else {
+      this.learnGermanHint.classList.add('hidden');
+    }
+    this.learnClueText.textContent = spot.clue;
+    this.btnLearnConfirm.textContent = alreadyLearned
+      ? '✓ Already Learned — Continue!'
+      : '✓ Got It! (+5 🪙)';
+
+    this.learnModal.classList.remove('hidden');
+    this.activeModal = 'learn';
+    this.syncFirstPersonOverlay();
+    this.cb.onModalStateChange('learn');
+  }
+
   public openSpellModal(
     spot: VocabSpotDef,
     speciesId: MonsterSpeciesId | null,
@@ -852,14 +1132,18 @@ export class GameUI {
     this.closeModals(true);
     this.hideToast();
     this.uiLayer.classList.add('hidden');
+    this.lockVirtualKeyboard(320);
 
     const isChristmas = spot.env === 'christmas';
-    this.spellModalTitle.textContent = isChristmas
-      ? '🎁 Give a Christmas Present!'
-      : '🪄 Cast a Spell!';
+    const isWinter = spot.env === 'winter';
+    this.spellModalTitle.textContent = isWinter
+      ? '❄️ Spell the Winter Word!'
+      : isChristmas
+        ? '🎁 Give a Christmas Present!'
+        : '🪄 Cast a Spell!';
     const castBtn = this.keyButtons.get('ENTER');
     if (castBtn) {
-      castBtn.textContent = isChristmas ? '🎁 Give Gift!' : '✨ Cast!';
+      castBtn.textContent = isWinter ? '❄️ Collect!' : isChristmas ? '🎁 Give Gift!' : '✨ Cast!';
     }
 
     // Render 3D furniture/object or family member preview
@@ -878,7 +1162,15 @@ export class GameUI {
     }
 
     this.spellMonsterBadge.innerHTML = '';
-    if (isChristmas) {
+    if (isWinter) {
+      const labelSpan = document.createElement('span');
+      labelSpan.textContent = alreadyDelivered
+        ? '❄️ Already Collected! Practice again!'
+        : spot.germanHint
+          ? `❄️ Phase 2: Type the English word for "${spot.germanHint}"!`
+          : '❄️ Phase 2: Type the English word to collect!';
+      this.spellMonsterBadge.appendChild(labelSpan);
+    } else if (isChristmas) {
       const labelSpan = document.createElement('span');
       labelSpan.textContent = alreadyDelivered
         ? '🎄 Present Delivered! Practice again!'
@@ -917,6 +1209,7 @@ export class GameUI {
 
     this.spellModal.classList.remove('hidden');
     this.activeModal = 'spell';
+    this.syncFirstPersonOverlay();
     this.cb.onModalStateChange('spell');
   }
 
@@ -1000,6 +1293,7 @@ export class GameUI {
     this.uiLayer.classList.add('hidden');
     this.activeModal = 'bag';
     this.bagModal.classList.remove('hidden');
+    this.syncFirstPersonOverlay();
     this.cb.onModalStateChange('bag');
     this.renderBag();
   }
@@ -1083,6 +1377,7 @@ export class GameUI {
   }
 
   private getShopItemPreviewModel(item: (typeof SHOP_ITEMS)[number]): string | null {
+    if (item.trophyModelName) return item.trophyModelName;
     if (item.gardenModelName) return item.gardenModelName;
     if (item.schoolModelName) return item.schoolModelName;
     if (item.castleModelName) return item.castleModelName;
@@ -1236,6 +1531,7 @@ export class GameUI {
     this.saveCodeStatus.className = 'save-status';
     this.btnCopyCode.textContent = '📋 Copy Code';
     this.saveModal.classList.remove('hidden');
+    this.syncFirstPersonOverlay();
     this.cb.onModalStateChange('save');
   }
 
@@ -1246,6 +1542,7 @@ export class GameUI {
       this.mapTraveling = false;
       this.mapWitchToken.classList.remove('traveling');
     }
+    this.learnModal.classList.add('hidden');
     this.spellModal.classList.add('hidden');
     this.mapModal.classList.add('hidden');
     this.royalModal.classList.add('hidden');
@@ -1253,12 +1550,15 @@ export class GameUI {
     this.stallModal.classList.add('hidden');
     this.saveModal.classList.add('hidden');
     const wasSpell = this.activeModal === 'spell';
+    const wasLearn = this.activeModal === 'learn';
     this.activeModal = null;
     if (this.titleOverlay.classList.contains('hidden')) {
       this.uiLayer.classList.remove('hidden');
     }
+    this.syncFirstPersonOverlay();
     if (!silent) {
       if (wasSpell) this.cb.onCloseSpell();
+      if (wasLearn) this.cb.onCloseLearn();
       this.cb.onModalStateChange(null);
     }
   }
