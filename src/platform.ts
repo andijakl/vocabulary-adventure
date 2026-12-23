@@ -9,6 +9,7 @@ export const DEFAULT_SAVE: SaveData = {
   currentLevel: 1,
   caughtMonsters: [],
   masteredWords: [],
+  winterLearnedWords: [],
   ownedShopItems: [],
   royalReportsClaimed: [],
   totalCaught: 0,
@@ -25,10 +26,13 @@ function sanitizeSave(raw: unknown): SaveData {
     coins: typeof r.coins === 'number' && Number.isFinite(r.coins) && r.coins >= 0 ? Math.floor(r.coins) : 0,
     currentLevel:
       typeof r.currentLevel === 'number' && Number.isFinite(r.currentLevel) && r.currentLevel >= 1
-        ? Math.min(5, Math.floor(r.currentLevel))
+        ? Math.min(6, Math.floor(r.currentLevel))
         : 1,
     caughtMonsters: Array.isArray(r.caughtMonsters) ? r.caughtMonsters : [],
     masteredWords: Array.isArray(r.masteredWords) ? r.masteredWords : [],
+    winterLearnedWords: Array.isArray(r.winterLearnedWords)
+      ? r.winterLearnedWords.filter((x): x is string => typeof x === 'string')
+      : [],
     ownedShopItems: Array.isArray(r.ownedShopItems) ? r.ownedShopItems : [],
     royalReportsClaimed: Array.isArray(r.royalReportsClaimed)
       ? r.royalReportsClaimed.filter((x): x is string => typeof x === 'string')

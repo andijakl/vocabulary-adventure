@@ -31,6 +31,7 @@ class WitchVocabGame {
   private inMarket = false;
 
   private spellTargetSpot: VocabSpotDef | null = null;
+  private learnTargetSpot: VocabSpotDef | null = null;
   private spellSolvedWords: string[] = [];
   private spellSolvedStepMap: Record<number, string> = {};
   private spellHintLevel = 0;
@@ -39,13 +40,21 @@ class WitchVocabGame {
 
   // Input state
   private keys = new Set<string>();
+  private fpPadDirs = new Set<'forward' | 'backward' | 'left' | 'right'>();
+  private fpDragActive = false;
+  private fpDragPointerId = -1;
+  private fpDragLastX = 0;
+  private fpDragLastY = 0;
+  private fpDragTotalDist = 0;
   private walkTarget: THREE.Vector3 | null = null;
   private pendingInteractSpotId: string | null = null;
   private pendingInteractStallId: MarketStallId | null = null;
   private pendingInteractRoyalty = false;
+  private pendingInteractWinterDoor: 'to_winter' | 'to_christmas' | null = null;
   private nearbySpot: VocabSpotDef | null = null;
   private nearbyStall: MarketStallDef | null = null;
   private nearbyRoyalty = false;
+  private nearbyWinterDoor: 'to_winter' | 'to_christmas' | null = null;
 
   private timer = new THREE.Timer();
   private rafId = 0;
@@ -69,8 +78,10 @@ class WitchVocabGame {
           this.openStall(this.nearbyStall.id);
         } else if (this.nearbyRoyalty) {
           this.openRoyalDialogue();
+        } else if (this.nearbyWinterDoor) {
+          this.travelTo(this.nearbyWinterDoor === 'to_winter' ? 'winter' : 'christmas');
         } else if (this.nearbySpot) {
-          this.openSpellFor(this.nearbySpot.id);
+          this.interactWithSpot(this.nearbySpot.id);
         }
       },
       onSubmitSpell: (word) => this.submitSpell(word),
@@ -79,6 +90,20 @@ class WitchVocabGame {
         this.spellSolvedWords = [];
         this.spellSolvedStepMap = {};
         this.audio.stopSpeech();
+      },
+      onConfirmLearnWord: () => this.confirmLearnCurrentWord(),
+      onSpeakLearnWord: () => {
+        if (this.learnTargetSpot) {
+          this.audio.speakWord(this.learnTargetSpot.displayWord, true);
+        }
+      },
+      onCloseLearn: () => {
+        this.learnTargetSpot = null;
+        this.audio.stopSpeech();
+      },
+      onFpPadDirChange: (dir, active) => {
+        if (active) this.fpPadDirs.add(dir);
+        else this.fpPadDirs.delete(dir);
       },
       onRequestHint: () => this.buildNextHint(),
       onSpeakWord: () => this.speakCurrentWord(true),
@@ -98,6 +123,8 @@ class WitchVocabGame {
         this.world.getFurniturePreview(modelName, colorTint, colorMetallic),
       onModalStateChange: () => {
         this.keys.clear();
+        this.fpPadDirs.clear();
+        this.fpDragActive = false;
         this.walkTarget = null;
         this.syncWindowHandle();
       },
@@ -108,7 +135,14 @@ class WitchVocabGame {
     void this.boot();
   }
 
-  private getEnvForLevel(level: number): 'home' | 'school' | 'castle' | 'christmas' {
+  private getWinterPhase(): 'learn' | 'spell' {
+    const winterSpots = VOCAB_SPOTS.filter((s) => s.env === 'winter');
+    const learned = new Set(this.save.winterLearnedWords ?? []);
+    return winterSpots.every((s) => learned.has(s.id)) ? 'spell' : 'learn';
+  }
+
+  private getEnvForLevel(level: number): 'home' | 'school' | 'castle' | 'christmas' | 'winter' {
+    if (level === 6) return 'winter';
     if (level === 5) return 'christmas';
     if (level === 2) return 'school';
     if (level === 3) return 'castle';
@@ -121,6 +155,11 @@ class WitchVocabGame {
     this.world.setEnvironment(env);
     this.audio.setMusicTheme(env);
     this.world.syncChristmasDelivered(this.save.masteredWords);
+    this.world.syncWinterProgress(
+      this.save.winterLearnedWords ?? [],
+      this.save.masteredWords,
+      this.getWinterPhase()
+    );
   }
 
   private async boot(): Promise<void> {
@@ -163,8 +202,14 @@ class WitchVocabGame {
 
     window.addEventListener('keydown', (e) => {
       if (this.screen !== 'playing') return;
-      if (this.ui.getActiveModal() !== null) {
-        if (e.key === 'Escape') this.ui.closeModals();
+      const modal = this.ui.getActiveModal();
+      if (modal !== null) {
+        if (e.key === 'Escape') {
+          this.ui.closeModals();
+        } else if (modal === 'learn' && (e.key === 'Enter' || e.code === 'Space')) {
+          e.preventDefault();
+          this.confirmLearnCurrentWord();
+        }
         return;
       }
 
@@ -184,6 +229,7 @@ class WitchVocabGame {
         this.pendingInteractSpotId = null;
         this.pendingInteractStallId = null;
         this.pendingInteractRoyalty = false;
+        this.pendingInteractWinterDoor = null;
       } else if (code === 'KeyE' || code === 'Space') {
         if (this.inMarket && this.nearbyStall) {
           e.preventDefault();
@@ -191,9 +237,12 @@ class WitchVocabGame {
         } else if (this.nearbyRoyalty) {
           e.preventDefault();
           this.openRoyalDialogue();
+        } else if (this.nearbyWinterDoor) {
+          e.preventDefault();
+          this.travelTo(this.nearbyWinterDoor === 'to_winter' ? 'winter' : 'christmas');
         } else if (this.nearbySpot) {
           e.preventDefault();
-          this.openSpellFor(this.nearbySpot.id);
+          this.interactWithSpot(this.nearbySpot.id);
         }
       } else if (code === 'KeyM') {
         e.preventDefault();
@@ -208,6 +257,18 @@ class WitchVocabGame {
     canvas.addEventListener('pointerdown', (e) => {
       this.audio.unlock();
       if (this.screen !== 'playing' || this.ui.getActiveModal() !== null) return;
+
+      // In 1st-person Winter Wonderland, drag rotates camera and short tap interacts with clicked object!
+      if (this.world.isFirstPerson()) {
+        this.fpDragActive = true;
+        this.fpDragPointerId = e.pointerId;
+        this.fpDragLastX = e.clientX;
+        this.fpDragLastY = e.clientY;
+        this.fpDragTotalDist = 0;
+        canvas.setPointerCapture?.(e.pointerId);
+        return;
+      }
+
       const pick = this.world.pickAtClientCoords(e.clientX, e.clientY);
       if (pick.stallId) {
         const interactPos = this.world.getStallInteractPosition(pick.stallId);
@@ -217,12 +278,14 @@ class WitchVocabGame {
             this.world.witchRoot.position.z - interactPos.z
           );
           if (dist < 2.65) {
+            e.preventDefault();
             this.openStall(pick.stallId);
           } else {
             this.walkTarget = interactPos;
             this.pendingInteractStallId = pick.stallId;
             this.pendingInteractSpotId = null;
             this.pendingInteractRoyalty = false;
+            this.pendingInteractWinterDoor = null;
           }
         }
       } else if (pick.royalty) {
@@ -232,12 +295,29 @@ class WitchVocabGame {
           this.world.witchRoot.position.z - interactPos.z
         );
         if (dist < 2.65) {
+          e.preventDefault();
           this.openRoyalDialogue();
         } else {
           this.walkTarget = interactPos;
           this.pendingInteractRoyalty = true;
           this.pendingInteractSpotId = null;
           this.pendingInteractStallId = null;
+          this.pendingInteractWinterDoor = null;
+        }
+      } else if (pick.winterDoor) {
+        const doorPos = this.world.getWinterDoorPosition(pick.winterDoor);
+        const dist = Math.hypot(
+          this.world.witchRoot.position.x - doorPos.x,
+          this.world.witchRoot.position.z - doorPos.z
+        );
+        if (dist < 2.8) {
+          this.travelTo(pick.winterDoor === 'to_winter' ? 'winter' : 'christmas');
+        } else {
+          this.walkTarget = doorPos;
+          this.pendingInteractWinterDoor = pick.winterDoor;
+          this.pendingInteractSpotId = null;
+          this.pendingInteractStallId = null;
+          this.pendingInteractRoyalty = false;
         }
       } else if (pick.spotId) {
         const spotPos = this.world.getSpotPosition(pick.spotId);
@@ -247,12 +327,14 @@ class WitchVocabGame {
             this.world.witchRoot.position.z - spotPos.z
           );
           if (dist < 2.75) {
-            this.openSpellFor(pick.spotId);
+            e.preventDefault();
+            this.interactWithSpot(pick.spotId);
           } else {
             this.walkTarget = spotPos;
             this.pendingInteractSpotId = pick.spotId;
             this.pendingInteractStallId = null;
             this.pendingInteractRoyalty = false;
+            this.pendingInteractWinterDoor = null;
           }
         }
       } else if (pick.groundPoint) {
@@ -260,8 +342,41 @@ class WitchVocabGame {
         this.pendingInteractSpotId = null;
         this.pendingInteractStallId = null;
         this.pendingInteractRoyalty = false;
+        this.pendingInteractWinterDoor = null;
       }
     });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!this.fpDragActive || e.pointerId !== this.fpDragPointerId) return;
+      if (!this.world.isFirstPerson() || this.ui.getActiveModal() !== null) {
+        this.fpDragActive = false;
+        return;
+      }
+      const dx = e.clientX - this.fpDragLastX;
+      const dy = e.clientY - this.fpDragLastY;
+      this.fpDragLastX = e.clientX;
+      this.fpDragLastY = e.clientY;
+      this.fpDragTotalDist += Math.hypot(dx, dy);
+      this.world.rotateFirstPerson(-dx * 0.0046, -dy * 0.0036);
+    });
+
+    const endFpDrag = (e: PointerEvent) => {
+      if (!this.fpDragActive || e.pointerId !== this.fpDragPointerId) return;
+      const wasTap = this.fpDragTotalDist < 10;
+      this.fpDragActive = false;
+      this.fpDragPointerId = -1;
+      if (wasTap && this.world.isFirstPerson() && this.screen === 'playing' && this.ui.getActiveModal() === null) {
+        const pick = this.world.pickAtClientCoords(e.clientX, e.clientY);
+        if (pick.winterDoor === 'to_christmas') {
+          this.travelTo('christmas');
+        } else if (pick.spotId) {
+          e.preventDefault();
+          this.interactWithSpot(pick.spotId);
+        }
+      }
+    };
+    canvas.addEventListener('pointerup', endFpDrag);
+    canvas.addEventListener('pointercancel', endFpDrag);
   }
 
   public startGame(): void {
@@ -288,14 +403,18 @@ class WitchVocabGame {
     }
     this.refreshHUD();
     this.ui.showToast(
-      this.save.currentLevel === 5
-        ? '🎄 Welcome to the Christmas Party! Spell each family member to give them a present! 🎁'
-        : this.save.currentLevel === 3
-          ? '🏰 Welcome to the Grand Castle! Spell Colors + Objects & visit the King & Queen!'
-          : this.save.currentLevel === 2
-            ? '🌙 Explore the Nighttime School with your flashlight! 🔦'
-            : 'Find the sparkling monsters hiding in your home! ✨',
-      3200
+      this.save.currentLevel === 6
+        ? this.getWinterPhase() === 'learn'
+          ? '❄️ Welcome to Winter Wonderland! Explore in 1st-person and learn all 10 English words! ✨'
+          : '❄️ Phase 2: Walk up to each Winter object and spell its English word to collect it! ✨'
+        : this.save.currentLevel === 5
+          ? '🎄 Welcome to the Christmas Party! Spell each family member to give them a present! 🎁'
+          : this.save.currentLevel === 3
+            ? '🏰 Welcome to the Grand Castle! Spell Colors + Objects & visit the King & Queen!'
+            : this.save.currentLevel === 2
+              ? '🌙 Explore the Nighttime School with your flashlight! 🔦'
+              : 'Find the sparkling monsters hiding in your home! ✨',
+      3400
     );
     this.syncWindowHandle();
   }
@@ -313,10 +432,29 @@ class WitchVocabGame {
       this.enterMarket();
       return;
     }
+    if (location === 'trophy') {
+      this.enterTrophyHall();
+      return;
+    }
     const targetLevel =
-      location === 'christmas' ? 5 : location === 'school' ? 2 : location === 'castle' ? 3 : 1;
+      location === 'winter'
+        ? 6
+        : location === 'christmas'
+          ? 5
+          : location === 'school'
+            ? 2
+            : location === 'castle'
+              ? 3
+              : 1;
     this.setLevel(targetLevel);
-    if (location === 'christmas') {
+    if (location === 'winter') {
+      this.ui.showToast(
+        this.getWinterPhase() === 'learn'
+          ? '❄️ Welcome to Winter Wonderland! Walk around in 1st-person & learn all 10 words first! 📖'
+          : '❄️ Winter Wonderland — Phase 2! Walk up to each object & spell its English word! ✨',
+        3600
+      );
+    } else if (location === 'christmas') {
       this.ui.showToast(
         '🎄 Welcome to the Christmas Party! Spell each family member to give them a present! 🎁',
         3400
@@ -333,17 +471,53 @@ class WitchVocabGame {
     }
   }
 
+  public enterTrophyHall(): void {
+    this.audio.unlock();
+    this.audio.playSfx('click');
+    this.inMarket = false;
+    this.walkTarget = null;
+    this.pendingInteractSpotId = null;
+    this.pendingInteractStallId = null;
+    this.pendingInteractRoyalty = false;
+    this.pendingInteractWinterDoor = null;
+    this.nearbySpot = null;
+    this.nearbyStall = null;
+    this.nearbyRoyalty = false;
+    this.nearbyWinterDoor = null;
+    this.footstepTimer = 0.08;
+    this.world.setHighlightedStall(null);
+    this.world.setRoyaltyHighlighted(false);
+    this.ui.closeModals(true);
+    this.world.setEnvironment('trophy');
+    this.world.applyOwnedShopItems(this.save.ownedShopItems);
+    this.audio.setMusicTheme('trophy');
+    this.activeMonsters = [];
+    this.world.syncActiveMonsters([]);
+    this.refreshHUD();
+    const trophyItems = SHOP_ITEMS.filter((i) => i.category === 'trophy');
+    const ownedCount = trophyItems.filter((i) => this.save.ownedShopItems.includes(i.id)).length;
+    this.ui.showToast(
+      ownedCount > 0
+        ? `🏆 Welcome to your Trophy Hall! ${ownedCount}/${trophyItems.length} shining treasures displayed! ✨`
+        : '🏆 Welcome to the Trophy Hall! Visit the Trophy Stall at the Magic Market to collect glowing treasures! ✨',
+      3400
+    );
+  }
+
   public setLevel(level: number): void {
-    const clamped = Math.max(1, Math.min(5, Math.floor(level)));
+    const clamped = Math.max(1, Math.min(6, Math.floor(level)));
     this.save.currentLevel = clamped;
     this.inMarket = false;
     this.walkTarget = null;
     this.pendingInteractSpotId = null;
     this.pendingInteractStallId = null;
     this.pendingInteractRoyalty = false;
+    this.pendingInteractWinterDoor = null;
     this.nearbySpot = null;
     this.nearbyStall = null;
     this.nearbyRoyalty = false;
+    this.nearbyWinterDoor = null;
+    this.footstepTimer = 0.08;
     this.world.setHighlightedStall(null);
     this.world.setRoyaltyHighlighted(false);
     this.ui.closeModals(true);
@@ -367,6 +541,7 @@ class WitchVocabGame {
     this.nearbySpot = null;
     this.nearbyStall = null;
     this.nearbyRoyalty = false;
+    this.footstepTimer = 0.08;
     this.world.setRoyaltyHighlighted(false);
     this.ui.closeModals(true);
     this.world.setEnvironment('market');
@@ -431,7 +606,7 @@ class WitchVocabGame {
     const mastered = new Set(this.save.masteredWords);
     const claimed = new Set(this.save.royalReportsClaimed ?? []);
     // Put castle words first so kids in the castle immediately see their castle words, followed by school & home
-    const ordered = VOCAB_SPOTS.filter((s) => s.env !== 'christmas').sort((a, b) => {
+    const ordered = VOCAB_SPOTS.filter((s) => s.env !== 'christmas' && s.env !== 'winter').sort((a, b) => {
       const rank = (env: string) => (env === 'castle' ? 0 : env === 'school' ? 1 : 2);
       return rank(a.env) - rank(b.env);
     });
@@ -440,6 +615,11 @@ class WitchVocabGame {
       .map((spot) => ({
         spotId: spot.id,
         icon: spot.icon,
+        modelName: spot.modelName,
+        colorTint: spot.colorTint,
+        colorMetallic: spot.colorMetallic,
+        colorBadgeHex: spot.colorBadgeHex,
+        hasColorWord: Boolean(spot.wordSteps && spot.wordSteps.length >= 2),
         displayWord: spot.displayWord,
         env: spot.env as 'home' | 'school' | 'castle',
         reported: claimed.has(`word_${spot.id}`),
@@ -490,10 +670,10 @@ class WitchVocabGame {
     }
 
     this.royalHintLevel = Math.min(3, this.royalHintLevel + 1);
-    const canonical =
-      spot.wordSteps && spot.wordSteps.length >= 2
-        ? spot.wordSteps.map((s) => s.canonical).join(' ').toUpperCase()
-        : spot.acceptedWords[0].toUpperCase();
+    const isColorObject = Boolean(spot.wordSteps && spot.wordSteps.length >= 2);
+    const canonical = isColorObject
+      ? spot.wordSteps!.map((s) => s.canonical).join(' ').toUpperCase()
+      : spot.acceptedWords[0].toUpperCase();
 
     const maskWord = (w: string, level: number) => {
       const chars = w.split('');
@@ -507,13 +687,14 @@ class WitchVocabGame {
     };
 
     const parts = canonical.split(' ');
+    const prefix = isColorObject ? '🎨 Color + Object Hint' : `${spot.icon} Hint`;
     if (this.royalHintLevel === 1) {
-      return `${spot.icon} Hint: ${parts.map((p) => maskWord(p, 1)).join('   ')} (${canonical.replace(/\s/g, '').length} letters)`;
+      return `${prefix}: ${parts.map((p) => maskWord(p, 1)).join('   ')} (${isColorObject ? '2 words with space' : `${canonical.replace(/\s/g, '').length} letters`})`;
     }
     if (this.royalHintLevel === 2) {
-      return `${spot.icon} Hint: ${parts.map((p) => maskWord(p, 2)).join('   ')}`;
+      return `${prefix}: ${parts.map((p) => maskWord(p, 2)).join('   ')}`;
     }
-    return `${spot.icon} Try typing: ${canonical}`;
+    return `${isColorObject ? '🎨 Try typing (Color + Object)' : `${spot.icon} Try typing`}: ${canonical}`;
   }
 
   private speakRoyalHintWord(allowWhenMuted = false): void {
@@ -540,12 +721,14 @@ class WitchVocabGame {
       return {
         ok: false,
         reward: 0,
-        reply: 'Type a word where you banished a monster first, or tap 💡 Hint!',
+        reply: 'Type a cleared word first (for Castle items, type COLOR + OBJECT like "red chair"), or tap 💡 Hint!',
       };
     }
 
     const mastered = new Set(this.save.masteredWords);
-    const clearedSpots = VOCAB_SPOTS.filter((s) => s.env !== 'christmas' && mastered.has(s.id));
+    const clearedSpots = VOCAB_SPOTS.filter(
+      (s) => s.env !== 'christmas' && s.env !== 'winter' && mastered.has(s.id)
+    );
 
     if (clearedSpots.length === 0) {
       this.audio.playSfx('error', 0.5);
@@ -612,6 +795,30 @@ class WitchVocabGame {
       };
     }
 
+    // Check if the player typed only the Color or only the Object of a cleared Castle item
+    const singleToken = cleaned.split(' ').filter(Boolean);
+    if (singleToken.length === 1) {
+      const tok = singleToken[0];
+      const partialClearedCastle = clearedSpots.find(
+        (s) =>
+          !claimed.has(`word_${s.id}`) &&
+          s.wordSteps &&
+          s.wordSteps.length >= 2 &&
+          (s.wordSteps[0].accepted.includes(tok) || s.wordSteps[1].accepted.includes(tok))
+      );
+      if (partialClearedCastle && partialClearedCastle.wordSteps) {
+        const typedColorOnly = partialClearedCastle.wordSteps[0].accepted.includes(tok);
+        this.audio.playSfx('error', 0.55);
+        return {
+          ok: false,
+          reward: 0,
+          reply: typedColorOnly
+            ? `"You got the color!" cheers the King. "For Castle items, type COLOR + OBJECT together with a space (like 'red chair')!"`
+            : `"Almost!" smiles the Queen. "For Castle items, type BOTH the COLOR + OBJECT with a space (like 'red chair')!"`,
+        };
+      }
+    }
+
     // Check if they typed a valid game word that hasn't been cleared yet
     const unclearedMatch = VOCAB_SPOTS.find((s) => this.matchesVocabSpot(s, cleaned));
     if (unclearedMatch) {
@@ -627,16 +834,20 @@ class WitchVocabGame {
     return {
       ok: false,
       reward: 0,
-      reply: 'Hmm, we did not recognize that word yet! Try spelling a word where you caught a monster, or tap 💡 Hint!',
+      reply: 'Hmm, we did not recognize that yet! For Castle items, type COLOR + OBJECT (like "red chair"), or tap 💡 Hint!',
     };
   }
 
   private getMapProgress() {
     const mastered = new Set(this.save.masteredWords);
+    const learned = new Set(this.save.winterLearnedWords ?? []);
     const homeSpots = VOCAB_SPOTS.filter((s) => s.level === 1);
     const schoolSpots = VOCAB_SPOTS.filter((s) => s.level === 2);
     const castleSpots = VOCAB_SPOTS.filter((s) => s.level === 3);
     const christmasSpots = VOCAB_SPOTS.filter((s) => s.level === 5);
+    const winterSpots = VOCAB_SPOTS.filter((s) => s.level === 6);
+    const trophyItems = SHOP_ITEMS.filter((i) => i.category === 'trophy');
+    const ownedSet = new Set(this.save.ownedShopItems);
     return {
       homeDone: homeSpots.filter((s) => mastered.has(s.id)).length,
       homeTotal: homeSpots.length,
@@ -646,6 +857,11 @@ class WitchVocabGame {
       castleTotal: castleSpots.length,
       christmasDone: christmasSpots.filter((s) => mastered.has(s.id)).length,
       christmasTotal: christmasSpots.length,
+      winterLearned: winterSpots.filter((s) => learned.has(s.id)).length,
+      winterDone: winterSpots.filter((s) => mastered.has(s.id)).length,
+      winterTotal: winterSpots.length,
+      trophyOwned: trophyItems.filter((i) => ownedSet.has(i.id)).length,
+      trophyTotal: trophyItems.length,
     };
   }
 
@@ -751,6 +967,7 @@ class WitchVocabGame {
   }
 
   private getLevelSpots(level: number): VocabSpotDef[] {
+    if (level === 6) return VOCAB_SPOTS.filter((s) => s.level === 6);
     if (level === 5) return VOCAB_SPOTS.filter((s) => s.level === 5);
     if (level <= 1) return VOCAB_SPOTS.filter((s) => s.level === 1);
     if (level === 2) return VOCAB_SPOTS.filter((s) => s.level === 2);
@@ -760,10 +977,15 @@ class WitchVocabGame {
 
   private ensureActiveMonsters(announceDelayMs?: number): void {
     const currentEnv = this.world.currentEnv;
-    if (currentEnv === 'christmas') {
+    if (currentEnv === 'christmas' || currentEnv === 'winter' || currentEnv === 'trophy') {
       this.activeMonsters = [];
       this.world.syncActiveMonsters([]);
       this.world.syncChristmasDelivered(this.save.masteredWords);
+      this.world.syncWinterProgress(
+        this.save.winterLearnedWords ?? [],
+        this.save.masteredWords,
+        this.getWinterPhase()
+      );
       this.syncWindowHandle();
       return;
     }
@@ -856,13 +1078,117 @@ class WitchVocabGame {
     this.audio.speakWord(phrase, allowWhenMuted);
   }
 
+  public interactWithSpot(spotId: string): boolean {
+    const spot = VOCAB_SPOTS.find((s) => s.id === spotId);
+    if (!spot) return false;
+    if (spot.env === 'winter' && this.getWinterPhase() === 'learn') {
+      return this.openLearnFor(spotId);
+    }
+    return this.openSpellFor(spotId);
+  }
+
+  public openLearnFor(spotId: string): boolean {
+    const spot = VOCAB_SPOTS.find((s) => s.id === spotId && s.env === 'winter');
+    if (!spot) return false;
+
+    this.audio.unlock();
+    this.audio.playSfx('winter_sparkle', 0.78);
+    this.world.triggerWinterInspectGlow(spot.id);
+    this.learnTargetSpot = spot;
+    this.walkTarget = null;
+    this.pendingInteractSpotId = null;
+
+    const winterSpots = VOCAB_SPOTS.filter((s) => s.env === 'winter');
+    const learned = this.save.winterLearnedWords ?? [];
+    const alreadyLearned = learned.includes(spot.id);
+    this.ui.openLearnModal(spot, learned.length, winterSpots.length, alreadyLearned);
+
+    if (!this.audio.isMuted()) {
+      window.setTimeout(() => {
+        if (this.learnTargetSpot?.id === spot.id) {
+          this.audio.speakWord(spot.displayWord, false);
+        }
+      }, 360);
+    }
+    return true;
+  }
+
+  public confirmLearnCurrentWord(): void {
+    const spot = this.learnTargetSpot;
+    if (!spot) return;
+    this.learnTargetSpot = null;
+    this.audio.stopSpeech();
+    this.ui.closeModals(true);
+    this.learnWinterWord(spot.id);
+  }
+
+  public learnWinterWord(spotId: string): boolean {
+    const spot = VOCAB_SPOTS.find((s) => s.id === spotId && s.env === 'winter');
+    if (!spot) return false;
+    if (!this.save.winterLearnedWords) this.save.winterLearnedWords = [];
+    const isNew = !this.save.winterLearnedWords.includes(spot.id);
+    if (isNew) {
+      this.save.winterLearnedWords.push(spot.id);
+      this.save.coins += 5;
+      this.audio.playSfx('winter_glow', 0.82);
+      window.setTimeout(() => this.audio.playSfx('coin', 0.6), 240);
+    } else {
+      this.audio.playSfx('winter_sparkle', 0.68);
+    }
+
+    const winterSpots = VOCAB_SPOTS.filter((s) => s.env === 'winter');
+    const learnedCount = winterSpots.filter((s) => this.save.winterLearnedWords.includes(s.id)).length;
+    const justFinishedLearn = isNew && learnedCount >= winterSpots.length;
+
+    this.world.triggerWinterCollectAnim(spot.id);
+    this.world.syncWinterProgress(
+      this.save.winterLearnedWords,
+      this.save.masteredWords,
+      this.getWinterPhase()
+    );
+
+    if (justFinishedLearn) {
+      window.setTimeout(() => this.audio.playSfx('level_up', 0.78), 460);
+      this.ui.showToast(
+        '🎉 All 10 Winter words learned! Phase 2 unlocked: Walk up to each object and SPELL its English word! ❄️✨',
+        4800
+      );
+    } else if (isNew) {
+      this.ui.showToast(
+        `📖 Learned "${spot.displayWord.toUpperCase()}" (${learnedCount}/${winterSpots.length})! +5 🪙`,
+        2600
+      );
+    }
+
+    this.refreshHUD();
+    saveNow(this.save);
+    return true;
+  }
+
+  public startWinterSpellPhase(): void {
+    const winterSpots = VOCAB_SPOTS.filter((s) => s.env === 'winter');
+    this.save.winterLearnedWords = winterSpots.map((s) => s.id);
+    this.world.syncWinterProgress(
+      this.save.winterLearnedWords,
+      this.save.masteredWords,
+      'spell'
+    );
+    this.refreshHUD();
+    saveNow(this.save);
+  }
+
   public openSpellFor(spotId: string): boolean {
     const spot = VOCAB_SPOTS.find((s) => s.id === spotId);
     if (!spot) return false;
 
-    if (spot.env === 'christmas') {
+    if (spot.env === 'christmas' || spot.env === 'winter') {
       this.audio.unlock();
-      this.audio.playSfx('click', 0.6);
+      if (spot.env === 'winter') {
+        this.audio.playSfx('winter_sparkle', 0.78);
+        this.world.triggerWinterInspectGlow(spot.id);
+      } else {
+        this.audio.playSfx('click', 0.6);
+      }
       this.spellTargetSpot = spot;
       this.spellSolvedWords = [];
       this.spellSolvedStepMap = {};
@@ -1108,6 +1434,54 @@ class WitchVocabGame {
       return true;
     }
 
+    // Winter Wonderland Phase 2 (Type & Collect!)
+    if (spot.env === 'winter') {
+      const isFirstCollect = !this.save.masteredWords.includes(spot.id);
+      if (isFirstCollect) {
+        this.save.masteredWords.push(spot.id);
+        this.save.totalCaught += 1;
+      }
+
+      const winterSpots = VOCAB_SPOTS.filter((s) => s.level === 6);
+      const winterDone = winterSpots.filter((s) => this.save.masteredWords.includes(s.id)).length;
+      const justCompletedAll = isFirstCollect && winterDone >= winterSpots.length;
+
+      let rewardCoins = isFirstCollect ? 25 : 5;
+      if (justCompletedAll) rewardCoins += 75;
+      this.save.coins += rewardCoins;
+
+      this.audio.stopSpeech();
+      this.audio.playSfx('winter_glow', 0.88);
+      window.setTimeout(() => this.audio.playSfx('spell_cast', 0.54), 85);
+      window.setTimeout(() => this.audio.playSfx('coin', 0.68), 310);
+      if (justCompletedAll) {
+        window.setTimeout(() => this.audio.playSfx('level_up', 0.8), 620);
+      }
+
+      this.world.triggerWinterCollectAnim(spot.id);
+      this.world.syncWinterProgress(
+        this.save.winterLearnedWords ?? [],
+        this.save.masteredWords,
+        this.getWinterPhase()
+      );
+
+      this.spellTargetSpot = null;
+      this.spellSolvedWords = [];
+      this.spellSolvedStepMap = {};
+      this.ui.closeModals(true);
+
+      const toastMsg = justCompletedAll
+        ? `❄️🎉 WINTER MASTER! You collected all ${winterSpots.length} Winter Wonderland words! (+${rewardCoins} 🪙)`
+        : isFirstCollect
+          ? `❄️✨ Collected ${spot.icon} ${spot.displayWord.toUpperCase()}! (${winterDone}/${winterSpots.length}) +${rewardCoins} 🪙`
+          : `❄️ Great spelling of ${spot.displayWord.toUpperCase()}! (+${rewardCoins} 🪙)`;
+
+      this.ui.showToast(toastMsg, justCompletedAll ? 4800 : 3000);
+      this.refreshHUD();
+      saveNow(this.save);
+      return true;
+    }
+
     // Full success! Banish and catch the monster!
     const idx = this.activeMonsters.findIndex((m) => m.spotId === spot.id);
     const caughtEntry = idx >= 0 ? this.activeMonsters.splice(idx, 1)[0] : null;
@@ -1127,19 +1501,18 @@ class WitchVocabGame {
     });
     this.save.totalCaught += 1;
 
-    if (!this.save.masteredWords.includes(spot.id)) {
+    const wasNewMastery = !this.save.masteredWords.includes(spot.id);
+    if (wasNewMastery) {
       this.save.masteredWords.push(spot.id);
     }
 
-    // Check level up!
-    let leveledUp = false;
-    const prevEnv = this.world.currentEnv;
-    if (this.save.currentLevel <= 3) {
+    // Celebrate realm completion without forcibly switching the player to another level!
+    let justCompletedRealm = false;
+    if (wasNewMastery && this.save.currentLevel <= 3) {
       const levelSpots = this.getLevelSpots(this.save.currentLevel);
       const done = levelSpots.filter((s) => this.save.masteredWords.includes(s.id)).length;
       if (done >= levelSpots.length) {
-        this.save.currentLevel += 1;
-        leveledUp = true;
+        justCompletedRealm = true;
       }
     }
 
@@ -1148,31 +1521,24 @@ class WitchVocabGame {
     this.spellSolvedStepMap = {};
     this.ui.closeModals(true);
 
-    const nextEnv = this.getEnvForLevel(this.save.currentLevel);
-    if (leveledUp && nextEnv !== prevEnv) {
-      this.applyLevelEnvironment(this.save.currentLevel);
-      this.world.applyOwnedShopItems(this.save.ownedShopItems);
-      this.activeMonsters = [];
-    }
-
-    let levelUpMsg = `🎉 LEVEL UP! Welcome to Level ${this.save.currentLevel}! New words await!`;
-    if (this.save.currentLevel === 2) {
-      levelUpMsg = '🌙 LEVEL UP! Welcome to Level 2: Nighttime School! Use your flashlight! 🔦';
+    let levelCompleteMsg = `🎉 Realm Complete! Open the Map to visit another realm or keep playing here! 🗺️`;
+    if (this.save.currentLevel === 1) {
+      levelCompleteMsg = '🎉 Home Complete! All Home words mastered! Open the Map to visit Nighttime School or keep playing here! 🗺️';
+    } else if (this.save.currentLevel === 2) {
+      levelCompleteMsg = '🌙 School Complete! All School words mastered! Open the Map to visit the Grand Castle! 🗺️';
     } else if (this.save.currentLevel === 3) {
-      levelUpMsg = '🏰 LEVEL UP! Welcome to Level 3: The Grand Castle! Learn Colors + Objects! 👑';
-    } else if (this.save.currentLevel > 3) {
-      levelUpMsg = '🎉 MASTER WITCH! All levels mastered! Tell the King & Queen! 👑';
+      levelCompleteMsg = '🏰 Castle Complete! All Castle words mastered! Tell the King & Queen or explore the Map! 👑';
     }
 
     this.ui.showToast(
-      leveledUp ? levelUpMsg : `✨ Great spell! Caught ${species.name}!`,
-      leveledUp ? 4400 : 2800
+      justCompletedRealm ? levelCompleteMsg : `✨ Great spell! Caught ${species.name}!`,
+      justCompletedRealm ? 4400 : 2800
     );
-    if (leveledUp) {
+    if (justCompletedRealm) {
       window.setTimeout(() => this.audio.playSfx('level_up', 0.72), 680);
     }
 
-    this.ensureActiveMonsters(leveledUp ? 1180 : 1120);
+    this.ensureActiveMonsters(justCompletedRealm ? 1180 : 1120);
     this.refreshHUD();
     saveNow(this.save);
     return true;
@@ -1288,6 +1654,10 @@ class WitchVocabGame {
   private refreshHUD(): void {
     const levelSpots = this.getLevelSpots(this.save.currentLevel);
     const levelDone = levelSpots.filter((s) => this.save.masteredWords.includes(s.id)).length;
+    const winterSpots = VOCAB_SPOTS.filter((s) => s.env === 'winter');
+    const winterLearnedCount = winterSpots.filter((s) =>
+      (this.save.winterLearnedWords ?? []).includes(s.id)
+    ).length;
 
     this.ui.updateHUD({
       coins: this.save.coins,
@@ -1296,6 +1666,8 @@ class WitchVocabGame {
       env: this.world.currentEnv,
       levelDone,
       levelTotal: levelSpots.length,
+      winterPhase: this.getWinterPhase(),
+      winterLearnedCount,
       ownedShopItems: this.save.ownedShopItems,
       muted: this.save.muted,
     });
@@ -1319,58 +1691,109 @@ class WitchVocabGame {
     if (this.screen === 'playing' && this.ui.getActiveModal() === null) {
       let vx = 0;
       let vz = 0;
-
-      if (this.keys.has('KeyW') || this.keys.has('ArrowUp')) vz -= 1;
-      if (this.keys.has('KeyS') || this.keys.has('ArrowDown')) vz += 1;
-      if (this.keys.has('KeyA') || this.keys.has('ArrowLeft')) vx -= 1;
-      if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) vx += 1;
-
-      if (vx === 0 && vz === 0) {
-        const [gx, gz] = this.readGamepadMove();
-        vx = gx;
-        vz = gz;
-      }
-
       const moveSpeed = 5.4;
       let isMoving = false;
-      if (vx !== 0 || vz !== 0) {
-        const len = Math.hypot(vx, vz);
-        this.world.moveWitch((vx / len) * moveSpeed, (vz / len) * moveSpeed, dt);
-        isMoving = true;
-      } else if (this.walkTarget) {
-        const dx = this.walkTarget.x - this.world.witchRoot.position.x;
-        const dz = this.walkTarget.z - this.world.witchRoot.position.z;
-        const dist = Math.hypot(dx, dz);
-        const stopDist = this.pendingInteractSpotId
-          ? 2.15
-          : this.pendingInteractStallId || this.pendingInteractRoyalty
-            ? 0.95
-            : 0.25;
-        if (dist <= stopDist) {
-          const spotToOpen = this.pendingInteractSpotId;
-          const stallToOpen = this.pendingInteractStallId;
-          const royalToOpen = this.pendingInteractRoyalty;
-          this.walkTarget = null;
-          this.pendingInteractSpotId = null;
-          this.pendingInteractStallId = null;
-          this.pendingInteractRoyalty = false;
-          this.world.moveWitch(0, 0, dt);
-          if (spotToOpen) this.openSpellFor(spotToOpen);
-          else if (stallToOpen) this.openStall(stallToOpen);
-          else if (royalToOpen) this.openRoyalDialogue();
-        } else {
-          this.world.moveWitch((dx / dist) * moveSpeed, (dz / dist) * moveSpeed, dt);
+      const prevX = this.world.witchRoot.position.x;
+      const prevZ = this.world.witchRoot.position.z;
+
+      if (this.world.isFirstPerson()) {
+        // 1st-person keyboard turning with ArrowLeft / ArrowRight
+        if (this.keys.has('ArrowLeft')) this.world.rotateFirstPerson(2.1 * dt, 0);
+        if (this.keys.has('ArrowRight')) this.world.rotateFirstPerson(-2.1 * dt, 0);
+
+        let forward = 0;
+        let strafe = 0;
+        if (this.keys.has('KeyW') || this.keys.has('ArrowUp') || this.fpPadDirs.has('forward')) {
+          forward += 1;
+        }
+        if (this.keys.has('KeyS') || this.keys.has('ArrowDown') || this.fpPadDirs.has('backward')) {
+          forward -= 1;
+        }
+        if (this.keys.has('KeyA') || this.fpPadDirs.has('left')) strafe -= 1;
+        if (this.keys.has('KeyD') || this.fpPadDirs.has('right')) strafe += 1;
+
+        if (forward === 0 && strafe === 0) {
+          const [gx, gz] = this.readGamepadMove();
+          strafe = gx;
+          forward = -gz;
+        }
+
+        if (forward !== 0 || strafe !== 0) {
+          const len = Math.hypot(forward, strafe);
+          const nf = forward / len;
+          const ns = strafe / len;
+          const yaw = this.world.fpYaw;
+          // Forward vector for YXZ rotation is (-sin(yaw), -cos(yaw)); Right is (cos(yaw), -sin(yaw))
+          vx = (-Math.sin(yaw) * nf + Math.cos(yaw) * ns) * moveSpeed;
+          vz = (-Math.cos(yaw) * nf - Math.sin(yaw) * ns) * moveSpeed;
+          this.world.moveWitch(vx, vz, dt);
           isMoving = true;
+        } else {
+          this.world.moveWitch(0, 0, dt);
         }
       } else {
-        this.world.moveWitch(0, 0, dt);
+        if (this.keys.has('KeyW') || this.keys.has('ArrowUp')) vz -= 1;
+        if (this.keys.has('KeyS') || this.keys.has('ArrowDown')) vz += 1;
+        if (this.keys.has('KeyA') || this.keys.has('ArrowLeft')) vx -= 1;
+        if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) vx += 1;
+
+        if (vx === 0 && vz === 0) {
+          const [gx, gz] = this.readGamepadMove();
+          vx = gx;
+          vz = gz;
+        }
+
+        if (vx !== 0 || vz !== 0) {
+          const len = Math.hypot(vx, vz);
+          this.world.moveWitch((vx / len) * moveSpeed, (vz / len) * moveSpeed, dt);
+          isMoving = true;
+        } else if (this.walkTarget) {
+          const dx = this.walkTarget.x - this.world.witchRoot.position.x;
+          const dz = this.walkTarget.z - this.world.witchRoot.position.z;
+          const dist = Math.hypot(dx, dz);
+          const stopDist = this.pendingInteractSpotId
+            ? 2.15
+            : this.pendingInteractStallId || this.pendingInteractRoyalty || this.pendingInteractWinterDoor
+              ? 0.95
+              : 0.25;
+          if (dist <= stopDist) {
+            const spotToOpen = this.pendingInteractSpotId;
+            const stallToOpen = this.pendingInteractStallId;
+            const royalToOpen = this.pendingInteractRoyalty;
+            const doorToOpen = this.pendingInteractWinterDoor;
+            this.walkTarget = null;
+            this.pendingInteractSpotId = null;
+            this.pendingInteractStallId = null;
+            this.pendingInteractRoyalty = false;
+            this.pendingInteractWinterDoor = null;
+            this.world.moveWitch(0, 0, dt);
+            if (spotToOpen) this.interactWithSpot(spotToOpen);
+            else if (stallToOpen) this.openStall(stallToOpen);
+            else if (royalToOpen) this.openRoyalDialogue();
+            else if (doorToOpen) this.travelTo(doorToOpen === 'to_winter' ? 'winter' : 'christmas');
+          } else {
+            this.world.moveWitch((dx / dist) * moveSpeed, (dz / dist) * moveSpeed, dt);
+            isMoving = true;
+          }
+        } else {
+          this.world.moveWitch(0, 0, dt);
+        }
       }
 
-      if (isMoving) {
+      const movedDist = Math.hypot(
+        this.world.witchRoot.position.x - prevX,
+        this.world.witchRoot.position.z - prevZ
+      );
+      if (isMoving && movedDist > 0.002) {
+        const inWinter = this.world.currentEnv === 'winter';
         this.footstepTimer -= dt;
         if (this.footstepTimer <= 0) {
-          this.footstepTimer = 0.3;
-          this.audio.playSfx('footstep', 0.45);
+          this.footstepTimer = inWinter ? 0.36 : 0.3;
+          if (inWinter) {
+            this.audio.playSfx('snow_footstep', 0.62);
+          } else {
+            this.audio.playSfx('footstep', 0.45);
+          }
         }
       } else {
         this.footstepTimer = 0.08;
@@ -1379,6 +1802,7 @@ class WitchVocabGame {
       if (this.inMarket) {
         this.nearbySpot = null;
         this.nearbyRoyalty = false;
+        this.nearbyWinterDoor = null;
         this.world.setRoyaltyHighlighted(false);
         this.nearbyStall = this.world.findNearestMarketStall(2.45);
         this.world.setHighlightedStall(this.nearbyStall?.id ?? null);
@@ -1389,6 +1813,7 @@ class WitchVocabGame {
 
         this.nearbyRoyalty = this.world.isNearRoyalty(2.45);
         this.world.setRoyaltyHighlighted(this.nearbyRoyalty);
+        this.nearbyWinterDoor = this.world.getNearWinterDoor(2.35);
 
         const prevNearbyId = this.nearbySpot?.id ?? null;
         this.nearbySpot = this.world.findNearestActiveSpot(2.65);
@@ -1405,11 +1830,14 @@ class WitchVocabGame {
 
         if (this.nearbyRoyalty) {
           this.ui.setNearbyRoyaltyPrompt(true);
+        } else if (this.nearbyWinterDoor) {
+          this.ui.setNearbyWinterDoorPrompt(this.nearbyWinterDoor);
         } else {
           this.ui.setNearbyPrompt(this.nearbySpot);
         }
       }
     } else {
+      this.footstepTimer = 0.08;
       this.world.moveWitch(0, 0, dt);
       this.ui.setNearbyPrompt(null);
     }
@@ -1429,6 +1857,10 @@ class WitchVocabGame {
         env: this.world.currentEnv,
         bagCount: this.save.caughtMonsters.length,
         masteredCount: this.save.masteredWords.length,
+        winterPhase: this.getWinterPhase(),
+        winterLearnedCount: (this.save.winterLearnedWords ?? []).length,
+        winterMasteredCount: 0,
+        firstPerson: this.world.isFirstPerson(),
         activeMonsters: this.activeMonsters,
         nearbyStall: null,
         nearbyRoyalty: false,
@@ -1479,6 +1911,22 @@ class WitchVocabGame {
         this.syncWindowHandle();
         return targetId;
       },
+      moveToWinterSpot: (spotId?: string) => {
+        if (this.world.currentEnv !== 'winter') this.travelTo('winter');
+        const winterSpots = VOCAB_SPOTS.filter((s) => s.env === 'winter');
+        const targetId = spotId ?? winterSpots[0]?.id;
+        if (!targetId) return null;
+        const pos = this.world.getSpotPosition(targetId);
+        if (!pos) return null;
+        this.world.witchRoot.position.set(pos.x, 0, Math.min(9.5, pos.z + 2.15));
+        this.world.lookAtWorldPoint(pos.x, 1.25, pos.z);
+        this.nearbySpot = this.world.findNearestActiveSpot(3.4);
+        this.ui.setNearbyPrompt(this.nearbySpot);
+        this.syncWindowHandle();
+        return targetId;
+      },
+      learnWinterWord: (spotId: string) => this.learnWinterWord(spotId),
+      startWinterSpellPhase: () => this.startWinterSpellPhase(),
       moveToStall: (stallId: MarketStallId) => {
         if (!this.inMarket) this.enterMarket();
         const pos = this.world.getStallInteractPosition(stallId);
@@ -1504,7 +1952,7 @@ class WitchVocabGame {
       reportToRoyalty: (areaId) => this.reportToRoyalty(areaId),
       submitRoyalWord: (word: string) => this.submitRoyalWord(word),
       openStall: (stallId: MarketStallId) => this.openStall(stallId),
-      openSpellFor: (spotId: string) => this.openSpellFor(spotId),
+      openSpellFor: (spotId: string) => this.interactWithSpot(spotId),
       submitSpell: (word: string) => this.submitSpell(word),
       sellAllMonsters: () => this.sellAllMonsters(),
       buyShopItem: (itemId: string) => this.buyShopItem(itemId),
@@ -1522,6 +1970,7 @@ class WitchVocabGame {
 
   private syncWindowHandle(): void {
     if (!window.game) return;
+    const winterSpots = VOCAB_SPOTS.filter((s) => s.env === 'winter');
     window.game.state.screen = this.screen;
     window.game.state.score = this.save.totalCaught;
     window.game.state.coins = this.save.coins;
@@ -1529,6 +1978,14 @@ class WitchVocabGame {
     window.game.state.env = this.world.currentEnv;
     window.game.state.bagCount = this.save.caughtMonsters.length;
     window.game.state.masteredCount = this.save.masteredWords.length;
+    window.game.state.winterPhase = this.getWinterPhase();
+    window.game.state.winterLearnedCount = winterSpots.filter((s) =>
+      (this.save.winterLearnedWords ?? []).includes(s.id)
+    ).length;
+    window.game.state.winterMasteredCount = winterSpots.filter((s) =>
+      this.save.masteredWords.includes(s.id)
+    ).length;
+    window.game.state.firstPerson = this.world.isFirstPerson();
     window.game.state.activeMonsters = this.activeMonsters.map((m) => ({ ...m }));
     window.game.state.nearbyStall = this.nearbyStall?.id ?? null;
     window.game.state.nearbyRoyalty = this.nearbyRoyalty;
@@ -1539,6 +1996,7 @@ class WitchVocabGame {
     };
     window.game.state.modalOpen = this.ui.getActiveModal();
     window.game.state.bgm = this.audio.getBgmState();
+    window.game.state.winterSfx = this.audio.getWinterSfxDebug();
   }
 }
 

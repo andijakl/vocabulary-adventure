@@ -79,21 +79,31 @@ export class ModelPreviewRenderer {
     const clone = template.clone(true);
     if (options.colorTint !== undefined) {
       const tint = new THREE.Color(options.colorTint);
+      const tintMat = (src: THREE.Material): THREE.Material => {
+        if (!(src instanceof THREE.MeshStandardMaterial)) return src;
+        const mat = src.clone();
+        mat.map = null;
+        mat.color.copy(tint);
+        if (options.colorMetallic) {
+          mat.metalness = 0.32;
+          mat.roughness = 0.26;
+          mat.emissive.copy(tint);
+          mat.emissiveIntensity = 0.22;
+        } else {
+          mat.roughness = Math.min(mat.roughness, 0.55);
+          mat.emissive.copy(tint);
+          mat.emissiveIntensity = options.colorTint === 0xffffff ? 0.14 : 0.08;
+        }
+        mat.needsUpdate = true;
+        return mat;
+      };
       clone.traverse((obj) => {
-        if (obj instanceof THREE.Mesh && obj.material instanceof THREE.MeshStandardMaterial) {
-          const mat = obj.material.clone();
-          mat.color.copy(tint);
-          if (options.colorMetallic) {
-            mat.metalness = 0.32;
-            mat.roughness = 0.26;
-            mat.emissive.copy(tint);
-            mat.emissiveIntensity = 0.22;
+        if (obj instanceof THREE.Mesh) {
+          if (Array.isArray(obj.material)) {
+            obj.material = obj.material.map(tintMat);
           } else {
-            mat.roughness = Math.min(mat.roughness, 0.55);
-            mat.emissive.copy(tint);
-            mat.emissiveIntensity = options.colorTint === 0xffffff ? 0.14 : 0.08;
+            obj.material = tintMat(obj.material);
           }
-          obj.material = mat;
         }
       });
     }

@@ -1,6 +1,6 @@
 # Witch Vocab Adventure
 
-A 3D browser game in which children practice spelling English words. As a young witch, they explore a cozy apartment, a school at night, a grand castle, a magic garden and a Christmas party, and cast spelling spells on everyday objects to catch the playful monsters hiding behind them.
+A 3D browser game in which children practice spelling English words. As a young witch, they explore a cozy apartment, a school at night, a grand castle, a magic garden, a Christmas party and a snowy winter wonderland, and cast spelling spells on everyday objects to catch the playful monsters hiding behind them.
 
 The project was created with **Google Pillowfort** and uses **Three.js** for the 3D world. In the original platform, Pillowfort provides optional platform-wide storage. When self-hosted, the game falls back to the browser's local storage.
 
@@ -18,15 +18,19 @@ The project was created with **Google Pillowfort** and uses **Three.js** for the
 
 ![Spelling the word "lamp" with the on-screen keyboard](docs/screenshots/spell-screen.jpg)
 
+![Winter Wonderland in first-person view](docs/screenshots/winter-wonderland.jpg)
+
 ![Enchanted World Map with all realms](docs/screenshots/world-map.jpg)
 
 ## Features
 
-- five worlds with 50 English words: apartment, night-time school, grand castle (color + object), bonus magic garden and Christmas party (family words)
+- six worlds with 60 English words: apartment, night-time school, grand castle (color + object), bonus magic garden, Christmas party (family words) and Winter Wonderland
+- Winter Wonderland in first-person view: first learn ten winter words with German hints, then spell them
 - spelling spells with clues, step-by-step word parts and accepted spelling variants
 - optional read-aloud of every word using the browser's speech synthesis
 - monsters to catch, a monster bag and market stalls to sell them for coins
 - shops for furniture, garden, school and castle decorations
+- a Trophy Hall that displays nine luxury trophies bought at the market
 - the King and Queen's royal court with reward reports
 - enchanted world map to travel between locations
 - music and sound effects, with a mute button

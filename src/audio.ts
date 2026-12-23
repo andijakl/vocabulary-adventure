@@ -10,6 +10,9 @@ export type SfxName =
   | 'click'
   | 'key_tap'
   | 'footstep'
+  | 'snow_footstep'
+  | 'winter_sparkle'
+  | 'winter_glow'
   | 'shop_buy'
   | 'level_up'
   | 'gift_deliver';
@@ -76,7 +79,7 @@ const BGM_CHIMES: Array<number | null> = [
   null, null, null, 85, null, null, 88, null,
 ];
 
-export type MusicTheme = 'home' | 'school' | 'castle' | 'market' | 'christmas';
+export type MusicTheme = 'home' | 'school' | 'castle' | 'market' | 'christmas' | 'winter' | 'trophy';
 
 // Cozy, cheerful Christmas Party progression in F major (64 steps / 8 bars, ~110 BPM)
 // F -> C/E -> Dm7 -> Bbmaj7 -> F -> Gm7 -> C7 -> F (warm twinkling holiday celesta & sleigh bells!)
@@ -322,6 +325,17 @@ export class AudioManager {
     variant: number;
     time: number;
   } | null = null;
+  private snowStepLeft = false;
+  private winterSfxCounts: Record<'snow_footstep' | 'winter_sparkle' | 'winter_glow', number> = {
+    snow_footstep: 0,
+    winter_sparkle: 0,
+    winter_glow: 0,
+  };
+  private lastWinterSfx: {
+    name: 'snow_footstep' | 'winter_sparkle' | 'winter_glow';
+    count: number;
+    time: number;
+  } | null = null;
   private bgmDuckTimer: number | null = null;
   private readonly bgmBaseGain = 0.72;
 
@@ -336,6 +350,20 @@ export class AudioManager {
   private christmasBgmSource: AudioBufferSourceNode | null = null;
   private christmasBgmGain: GainNode | null = null;
   private readonly christmasBgmVolume = 0.46;
+
+  // Atmospheric nighttime Winter Wonderland BGM track (assets/audio/bgm_winter.mp3)
+  private winterBgmBuffer: AudioBuffer | null = null;
+  private winterBgmLoading = false;
+  private winterBgmSource: AudioBufferSourceNode | null = null;
+  private winterBgmGain: GainNode | null = null;
+  private readonly winterBgmVolume = 0.48;
+
+  // Regal sparkling Trophy Hall BGM track (assets/audio/bgm_trophy.mp3)
+  private trophyBgmBuffer: AudioBuffer | null = null;
+  private trophyBgmLoading = false;
+  private trophyBgmSource: AudioBufferSourceNode | null = null;
+  private trophyBgmGain: GainNode | null = null;
+  private readonly trophyBgmVolume = 0.50;
 
   // English TTS voice cache
   private ttsVoice: SpeechSynthesisVoice | null = null;
@@ -364,6 +392,24 @@ export class AudioManager {
     time: number;
   } | null {
     return this.lastMonsterSfx ? { ...this.lastMonsterSfx } : null;
+  }
+
+  public getWinterSfxDebug(): {
+    last: {
+      name: 'snow_footstep' | 'winter_sparkle' | 'winter_glow';
+      count: number;
+      time: number;
+    } | null;
+    counts: {
+      snow_footstep: number;
+      winter_sparkle: number;
+      winter_glow: number;
+    };
+  } {
+    return {
+      last: this.lastWinterSfx ? { ...this.lastWinterSfx } : null,
+      counts: { ...this.winterSfxCounts },
+    };
   }
 
   private initSpeechVoices(): void {
@@ -476,6 +522,8 @@ export class AudioManager {
       this.loadingStarted = true;
       void this.preloadSfx();
       void this.preloadChristmasBgm();
+      void this.preloadWinterBgm();
+      void this.preloadTrophyBgm();
     }
   }
 
@@ -572,7 +620,9 @@ export class AudioManager {
         this.unlocked &&
         !this.muted &&
         this.synthBgmTimer === null &&
-        this.christmasBgmSource === null
+        this.christmasBgmSource === null &&
+        this.winterBgmSource === null &&
+        this.trophyBgmSource === null
       ) {
         this.startBgm();
       }
@@ -583,6 +633,12 @@ export class AudioManager {
     this.stopBgm();
     if (theme === 'christmas' && this.ctx && !this.christmasBgmBuffer) {
       void this.preloadChristmasBgm();
+    }
+    if (theme === 'winter' && this.ctx && !this.winterBgmBuffer) {
+      void this.preloadWinterBgm();
+    }
+    if (theme === 'trophy' && this.ctx && !this.trophyBgmBuffer) {
+      void this.preloadTrophyBgm();
     }
     if (this.unlocked && !this.muted) {
       this.startBgm();
@@ -598,15 +654,21 @@ export class AudioManager {
     unlocked: boolean;
     muted: boolean;
     playing: boolean;
-    mode: 'christmas_track' | 'synth' | 'stopped';
+    mode: 'christmas_track' | 'winter_track' | 'trophy_track' | 'synth' | 'stopped';
     christmasLoaded: boolean;
+    winterLoaded: boolean;
+    trophyLoaded: boolean;
   } {
     const mode =
       this.christmasBgmSource !== null
         ? 'christmas_track'
-        : this.synthBgmTimer !== null
-          ? 'synth'
-          : 'stopped';
+        : this.winterBgmSource !== null
+          ? 'winter_track'
+          : this.trophyBgmSource !== null
+            ? 'trophy_track'
+            : this.synthBgmTimer !== null
+              ? 'synth'
+              : 'stopped';
     return {
       theme: this.musicTheme,
       unlocked: this.isUnlocked(),
@@ -614,6 +676,8 @@ export class AudioManager {
       playing: mode !== 'stopped' && !this.muted && this.isUnlocked(),
       mode,
       christmasLoaded: this.christmasBgmBuffer !== null,
+      winterLoaded: this.winterBgmBuffer !== null,
+      trophyLoaded: this.trophyBgmBuffer !== null,
     };
   }
 
@@ -639,8 +703,108 @@ export class AudioManager {
     }
   }
 
+  private async preloadWinterBgm(): Promise<void> {
+    if (!this.ctx || this.winterBgmBuffer || this.winterBgmLoading) return;
+    this.winterBgmLoading = true;
+    try {
+      const res = await fetch('assets/audio/bgm_winter.mp3');
+      if (!res.ok) return;
+      const arr = await res.arrayBuffer();
+      if (!this.ctx) return;
+      const decoded = await this.ctx.decodeAudioData(arr);
+      this.winterBgmBuffer = decoded;
+      if (this.musicTheme === 'winter' && this.unlocked && !this.muted) {
+        this.stopBgm();
+        this.startBgm();
+      }
+    } catch {
+      // Procedural Winter synth fallback handles playback seamlessly
+    } finally {
+      this.winterBgmLoading = false;
+    }
+  }
+
+  private async preloadTrophyBgm(): Promise<void> {
+    if (!this.ctx || this.trophyBgmBuffer || this.trophyBgmLoading) return;
+    this.trophyBgmLoading = true;
+    try {
+      const res = await fetch('assets/audio/bgm_trophy.mp3');
+      if (!res.ok) return;
+      const arr = await res.arrayBuffer();
+      if (!this.ctx) return;
+      const decoded = await this.ctx.decodeAudioData(arr);
+      this.trophyBgmBuffer = decoded;
+      if (this.musicTheme === 'trophy' && this.unlocked && !this.muted) {
+        this.stopBgm();
+        this.startBgm();
+      }
+    } catch {
+      // Regal synth fallback handles playback seamlessly
+    } finally {
+      this.trophyBgmLoading = false;
+    }
+  }
+
   private startBgm(): void {
     if (this.muted || !this.ctx || !this.bgmGain) return;
+
+    // For the Trophy Hall, play the regal sparkling orchestral gallery track once decoded
+    if (this.musicTheme === 'trophy') {
+      if (this.trophyBgmBuffer) {
+        if (this.trophyBgmSource !== null) return;
+        if (this.synthBgmTimer !== null) {
+          window.clearInterval(this.synthBgmTimer);
+          this.synthBgmTimer = null;
+        }
+        const ctx = this.ctx;
+        const src = ctx.createBufferSource();
+        src.buffer = this.trophyBgmBuffer;
+        src.loop = true;
+
+        const gain = ctx.createGain();
+        const now = ctx.currentTime;
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(this.trophyBgmVolume, now + 0.5);
+
+        src.connect(gain);
+        gain.connect(this.bgmGain);
+        src.start(0);
+
+        this.trophyBgmSource = src;
+        this.trophyBgmGain = gain;
+        return;
+      }
+      void this.preloadTrophyBgm();
+    }
+
+    // For the outdoor nighttime Winter Wonderland, play the shimmering orchestral winter track once decoded
+    if (this.musicTheme === 'winter') {
+      if (this.winterBgmBuffer) {
+        if (this.winterBgmSource !== null) return;
+        if (this.synthBgmTimer !== null) {
+          window.clearInterval(this.synthBgmTimer);
+          this.synthBgmTimer = null;
+        }
+        const ctx = this.ctx;
+        const src = ctx.createBufferSource();
+        src.buffer = this.winterBgmBuffer;
+        src.loop = true;
+
+        const gain = ctx.createGain();
+        const now = ctx.currentTime;
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(this.winterBgmVolume, now + 0.55);
+
+        src.connect(gain);
+        gain.connect(this.bgmGain);
+        src.start(0);
+
+        this.winterBgmSource = src;
+        this.winterBgmGain = gain;
+        return;
+      }
+      void this.preloadWinterBgm();
+    }
 
     // For the Christmas Party / family room, play the rich orchestral holiday track once decoded
     if (this.musicTheme === 'christmas') {
@@ -659,7 +823,7 @@ export class AudioManager {
         const gain = ctx.createGain();
         const now = ctx.currentTime;
         gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(this.christmasBgmVolume, now + 0.35);
+        gain.gain.linearRampToValueAtTime(this.christmasBgmVolume, now + 0.45);
 
         src.connect(gain);
         gain.connect(this.bgmGain);
@@ -676,10 +840,11 @@ export class AudioManager {
     if (this.synthBgmTimer !== null) return;
     const isSchool = this.musicTheme === 'school';
     const isMarket = this.musicTheme === 'market';
-    const isCastle = this.musicTheme === 'castle';
+    const isCastle = this.musicTheme === 'castle' || this.musicTheme === 'trophy';
     const isChristmas = this.musicTheme === 'christmas';
-    // Home: ~95 BPM mystical cottage; School: ~116 BPM tiptoe; Market: ~112 BPM square; Castle: ~104 BPM baroque; Christmas: ~110 BPM holiday celesta
-    const stepMs = isSchool ? 258 : isMarket ? 268 : isChristmas ? 272 : isCastle ? 288 : 315;
+    const isWinter = this.musicTheme === 'winter';
+    // Home: ~95 BPM mystical cottage; School: ~116 BPM tiptoe; Market: ~112 BPM square; Castle: ~104 BPM baroque; Christmas: ~110 BPM; Winter: ~88 BPM starry celesta
+    const stepMs = isWinter ? 340 : isSchool ? 258 : isMarket ? 268 : isChristmas ? 272 : isCastle ? 288 : 315;
     const stepSec = stepMs / 1000;
 
     const tick = () => {
@@ -690,42 +855,43 @@ export class AudioManager {
       const stepInBar = step % 8;
       this.synthBgmStep = (this.synthBgmStep + 1) % 64;
 
-      if (this.musicTheme === 'christmas') {
+      if (this.musicTheme === 'christmas' || this.musicTheme === 'winter') {
         const bar = CHRISTMAS_BGM_BARS[barIndex];
+        const isNightWinter = this.musicTheme === 'winter';
         // 1. Warm cozy holiday string pad
         if (stepInBar === 0) {
-          this.playPadChord(bar.pad, now, stepSec * 8.3, 0.042);
+          this.playPadChord(bar.pad, now, stepSec * 8.4, isNightWinter ? 0.048 : 0.042);
         }
         // 2. Soft warm pizzicato bass
         if (stepInBar === 0) {
-          this.playPizzicatoBass(midiToFreq(bar.bass), now, stepSec * 2.2, 0.088);
+          this.playPizzicatoBass(midiToFreq(bar.bass), now, stepSec * 2.4, isNightWinter ? 0.072 : 0.088);
         } else if (stepInBar === 4) {
-          this.playPizzicatoBass(midiToFreq(bar.fifth), now, stepSec * 2.0, 0.074);
+          this.playPizzicatoBass(midiToFreq(bar.fifth), now, stepSec * 2.2, isNightWinter ? 0.060 : 0.074);
         }
         // 3. Gentle harp arpeggio
         const arpMidi = bar.arp[stepInBar];
         if (arpMidi !== undefined) {
           const accent = stepInBar === 0 || stepInBar === 4 ? 1.15 : 0.85;
-          this.playHarpPluck(midiToFreq(arpMidi), now, stepSec * 1.9, 0.045 * accent);
+          this.playHarpPluck(midiToFreq(arpMidi), now, stepSec * 2.1, (isNightWinter ? 0.038 : 0.045) * accent);
         }
-        // 4. Sparkling celesta/glockenspiel Christmas melody
+        // 4. Sparkling celesta/glockenspiel melody
         const mel = CHRISTMAS_BGM_MELODY[step];
         if (mel !== null) {
-          this.playCelestaNote(midiToFreq(mel), now, stepSec * 2.8, 0.095, 2.0);
+          this.playCelestaNote(midiToFreq(mel), now, stepSec * 3.0, isNightWinter ? 0.088 : 0.095, isNightWinter ? 3.0 : 2.0);
         }
-        // 5. Twinkling high holiday bells
+        // 5. Twinkling high holiday bells / starry chimes
         const bell = CHRISTMAS_BGM_BELLS[step];
         if (bell !== null) {
-          this.playCelestaNote(midiToFreq(bell), now + 0.015, stepSec * 3.0, 0.046, 3.0);
+          this.playCelestaNote(midiToFreq(bell), now + 0.02, stepSec * 3.2, isNightWinter ? 0.056 : 0.046, 3.0);
         }
         // 6. Crisp rhythmic sleigh-bell shimmer on beats 2 & 4
         if (stepInBar === 2 || stepInBar === 6) {
-          this.playSleighBellShimmer(now, 0.052);
+          this.playSleighBellShimmer(now, isNightWinter ? 0.038 : 0.052);
         }
         return;
       }
 
-      if (this.musicTheme === 'castle') {
+      if (this.musicTheme === 'castle' || this.musicTheme === 'trophy') {
         const bar = CASTLE_BGM_BARS[barIndex];
         // 1. Warm Baroque string ensemble pad on downbeats
         if (stepInBar === 0) {
@@ -968,18 +1134,18 @@ export class AudioManager {
       window.clearInterval(this.synthBgmTimer);
       this.synthBgmTimer = null;
     }
-    if (this.christmasBgmSource !== null) {
-      const src = this.christmasBgmSource;
-      const gain = this.christmasBgmGain;
-      this.christmasBgmSource = null;
-      this.christmasBgmGain = null;
+    const fadeOutSource = (
+      src: AudioBufferSourceNode | null,
+      gain: GainNode | null
+    ) => {
+      if (!src) return;
       try {
         if (this.ctx && gain && this.ctx.state === 'running') {
           const now = this.ctx.currentTime;
           gain.gain.cancelScheduledValues(now);
           gain.gain.setValueAtTime(Math.max(0.0001, gain.gain.value), now);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
-          src.stop(now + 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+          src.stop(now + 0.24);
         } else {
           src.stop();
         }
@@ -994,6 +1160,28 @@ export class AudioManager {
           // Ignore
         }
       };
+    };
+
+    if (this.christmasBgmSource !== null) {
+      const src = this.christmasBgmSource;
+      const gain = this.christmasBgmGain;
+      this.christmasBgmSource = null;
+      this.christmasBgmGain = null;
+      fadeOutSource(src, gain);
+    }
+    if (this.winterBgmSource !== null) {
+      const src = this.winterBgmSource;
+      const gain = this.winterBgmGain;
+      this.winterBgmSource = null;
+      this.winterBgmGain = null;
+      fadeOutSource(src, gain);
+    }
+    if (this.trophyBgmSource !== null) {
+      const src = this.trophyBgmSource;
+      const gain = this.trophyBgmGain;
+      this.trophyBgmSource = null;
+      this.trophyBgmGain = null;
+      fadeOutSource(src, gain);
     }
   }
 
@@ -1349,6 +1537,18 @@ export class AudioManager {
     }
     if (name === 'monster_banish') {
       this.playMonsterBanish(undefined, volume);
+      return;
+    }
+    if (name === 'snow_footstep') {
+      this.playSnowFootstep(volume);
+      return;
+    }
+    if (name === 'winter_sparkle') {
+      this.playWinterSparkle(volume);
+      return;
+    }
+    if (name === 'winter_glow') {
+      this.playWinterGlow(volume);
       return;
     }
 
@@ -2402,6 +2602,194 @@ export class AudioManager {
       bEnv.connect(dest);
       osc.start(t0);
       osc.stop(t0 + 0.16);
+    }
+  }
+
+  private recordWinterSfx(name: 'snow_footstep' | 'winter_sparkle' | 'winter_glow'): void {
+    this.winterSfxCounts[name] += 1;
+    this.lastWinterSfx = {
+      name,
+      count: this.winterSfxCounts[name],
+      time: this.ctx ? this.ctx.currentTime : performance.now() * 0.001,
+    };
+  }
+
+  private playSnowFootstep(volume: number): void {
+    if (!this.ctx || !this.sfxGain) return;
+    const ctx = this.ctx;
+    const t = ctx.currentTime;
+    const v = Math.max(0.08, Math.min(1, volume));
+    this.snowStepLeft = !this.snowStepLeft;
+    const sideBias = this.snowStepLeft ? 0.94 : 1.06;
+    const jitter = 0.94 + Math.random() * 0.12;
+    this.recordWinterSfx('snow_footstep');
+
+    // 1. Soft muffled boot-into-snow compression thump
+    const thumpOsc = ctx.createOscillator();
+    const thumpGain = ctx.createGain();
+    thumpOsc.type = 'triangle';
+    thumpOsc.frequency.setValueAtTime(132 * sideBias * jitter, t);
+    thumpOsc.frequency.exponentialRampToValueAtTime(58, t + 0.07);
+    thumpGain.gain.setValueAtTime(0.0001, t);
+    thumpGain.gain.linearRampToValueAtTime(0.11 * v, t + 0.008);
+    thumpGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.075);
+    thumpOsc.connect(thumpGain);
+    thumpGain.connect(this.sfxGain);
+    thumpOsc.start(t);
+    thumpOsc.stop(t + 0.085);
+
+    if (!this.noiseBuffer) return;
+    const maxOffset = Math.max(0.05, this.noiseBuffer.duration - 0.25);
+
+    // 2. Main crisp packed-snow crunch (two-stage heel-to-toe compression)
+    const crunchSrc = ctx.createBufferSource();
+    crunchSrc.buffer = this.noiseBuffer;
+    const crunchBp = ctx.createBiquadFilter();
+    crunchBp.type = 'bandpass';
+    crunchBp.frequency.setValueAtTime(1850 * sideBias * jitter, t);
+    crunchBp.frequency.linearRampToValueAtTime(2650 * sideBias * jitter, t + 0.065);
+    crunchBp.frequency.exponentialRampToValueAtTime(1400, t + 0.16);
+    crunchBp.Q.value = 1.45;
+
+    const crunchEnv = ctx.createGain();
+    crunchEnv.gain.setValueAtTime(0.0001, t);
+    crunchEnv.gain.linearRampToValueAtTime(0.24 * v, t + 0.014);
+    crunchEnv.gain.linearRampToValueAtTime(0.13 * v, t + 0.042);
+    crunchEnv.gain.linearRampToValueAtTime(0.28 * v, t + 0.064);
+    crunchEnv.gain.exponentialRampToValueAtTime(0.0001, t + 0.165);
+
+    crunchSrc.connect(crunchBp);
+    crunchBp.connect(crunchEnv);
+    crunchEnv.connect(this.sfxGain);
+    crunchSrc.start(t, Math.random() * maxOffset, 0.18);
+
+    // 3. High crystalline ice-grain crackle
+    const grainSrc = ctx.createBufferSource();
+    grainSrc.buffer = this.noiseBuffer;
+    const grainBp = ctx.createBiquadFilter();
+    grainBp.type = 'bandpass';
+    grainBp.frequency.setValueAtTime(5100 * sideBias * jitter, t + 0.012);
+    grainBp.frequency.linearRampToValueAtTime(6400 * jitter, t + 0.085);
+    grainBp.Q.value = 2.3;
+
+    const grainEnv = ctx.createGain();
+    grainEnv.gain.setValueAtTime(0.0001, t + 0.01);
+    grainEnv.gain.linearRampToValueAtTime(0.15 * v, t + 0.025);
+    grainEnv.gain.linearRampToValueAtTime(0.06 * v, t + 0.052);
+    grainEnv.gain.linearRampToValueAtTime(0.17 * v, t + 0.072);
+    grainEnv.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+
+    grainSrc.connect(grainBp);
+    grainBp.connect(grainEnv);
+    grainEnv.connect(this.sfxGain);
+    grainSrc.start(t + 0.01, Math.random() * maxOffset, 0.16);
+  }
+
+  private playWinterSparkle(volume: number): void {
+    if (!this.ctx || !this.sfxGain) return;
+    const ctx = this.ctx;
+    const t = ctx.currentTime;
+    const v = Math.max(0.08, Math.min(1, volume));
+    this.recordWinterSfx('winter_sparkle');
+
+    // Delicate icy celesta 3-note chime (E6 -> B6 -> E7) with dreamy winter echo
+    const pitchJitter = 0.992 + Math.random() * 0.016;
+    const notes = [1318.51, 1975.53, 2637.02];
+    notes.forEach((freq, i) => {
+      this.playMagicBellTone(
+        freq * pitchJitter,
+        t + i * 0.052,
+        0.48,
+        (0.115 - i * 0.012) * v,
+        3.0,
+        0.55
+      );
+    });
+
+    // Soft frosty air shimmer
+    if (this.noiseBuffer) {
+      const shimmer = ctx.createBufferSource();
+      shimmer.buffer = this.noiseBuffer;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(5400, t);
+      bp.frequency.exponentialRampToValueAtTime(8400, t + 0.24);
+      bp.Q.value = 3.2;
+
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, t);
+      env.gain.linearRampToValueAtTime(0.055 * v, t + 0.045);
+      env.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+
+      shimmer.connect(bp);
+      bp.connect(env);
+      env.connect(this.sfxGain);
+      shimmer.start(t, Math.random() * 0.8, 0.3);
+    }
+  }
+
+  private playWinterGlow(volume: number): void {
+    if (!this.ctx || !this.sfxGain) return;
+    const ctx = this.ctx;
+    const t = ctx.currentTime;
+    const v = Math.max(0.08, Math.min(1, volume));
+    this.recordWinterSfx('winter_glow');
+
+    // Radiant ascending icy-magic arpeggio (A5, C#6, E6, G#6, B6, E7)
+    const arp = [880.0, 1108.73, 1318.51, 1661.22, 1975.53, 2637.02];
+    arp.forEach((freq, i) => {
+      this.playMagicBellTone(
+        freq,
+        t + i * 0.052,
+        0.64,
+        (0.135 - i * 0.008) * v,
+        3.0,
+        0.62
+      );
+    });
+
+    // High crystalline star-glint sparkles
+    const glints = [3135.96, 3951.07, 4698.63, 5274.04];
+    glints.forEach((freq, i) => {
+      const start = t + 0.14 + i * 0.048;
+      const osc = ctx.createOscillator();
+      const env = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, start);
+      env.gain.setValueAtTime(0.0001, start);
+      env.gain.linearRampToValueAtTime(0.042 * v, start + 0.008);
+      env.gain.exponentialRampToValueAtTime(0.0001, start + 0.24);
+      osc.connect(env);
+      env.connect(this.sfxGain!);
+      if (this.fxSend) {
+        const send = ctx.createGain();
+        send.gain.value = 0.5;
+        env.connect(send);
+        send.connect(this.fxSend);
+      }
+      osc.start(start);
+      osc.stop(start + 0.26);
+    });
+
+    // Soft wintry chime-wind shimmer swell
+    if (this.noiseBuffer) {
+      const swell = ctx.createBufferSource();
+      swell.buffer = this.noiseBuffer;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(4200, t);
+      bp.frequency.exponentialRampToValueAtTime(7800, t + 0.42);
+      bp.Q.value = 2.6;
+
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, t);
+      env.gain.linearRampToValueAtTime(0.07 * v, t + 0.08);
+      env.gain.exponentialRampToValueAtTime(0.0001, t + 0.48);
+
+      swell.connect(bp);
+      bp.connect(env);
+      env.connect(this.sfxGain);
+      swell.start(t, Math.random() * 0.7, 0.52);
     }
   }
 }

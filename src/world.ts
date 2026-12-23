@@ -25,6 +25,25 @@ interface StallRuntime {
   previewMonsters: THREE.Object3D[];
 }
 
+interface TrophyPedestalRuntime {
+  item: ShopItemDef;
+  pedestalRoot: THREE.Group;
+  trophyAnchor: THREE.Group;
+  trophyMesh: THREE.Object3D | null;
+  placeholderMesh: THREE.Mesh;
+  coneMat: THREE.MeshBasicMaterial;
+  floorGlowMat: THREE.MeshBasicMaterial;
+  haloSprite: THREE.Sprite;
+  haloMat: THREE.SpriteMaterial;
+  position: [number, number, number];
+  colliderRadius: number;
+  orreryRing1: THREE.Object3D | null;
+  orreryRing2: THREE.Object3D | null;
+  floatPart: THREE.Object3D | null;
+  floatBaseY: number;
+  phase: number;
+}
+
 interface SpotRuntime {
   def: VocabSpotDef;
   furnitureGroup: THREE.Object3D;
@@ -130,6 +149,8 @@ export class GameWorld {
   private castleEnvGroup = new THREE.Group();
   private marketEnvGroup = new THREE.Group();
   private christmasEnvGroup = new THREE.Group();
+  private winterEnvGroup = new THREE.Group();
+  private trophyEnvGroup = new THREE.Group();
 
   private skyMat!: THREE.ShaderMaterial;
   private hemiLight!: THREE.HemisphereLight;
@@ -148,6 +169,30 @@ export class GameWorld {
   private xmasHearthLight!: THREE.PointLight;
   private xmasTreeMesh: THREE.Object3D | null = null;
   private flyingPresents: FlyingPresent[] = [];
+
+  // Winter Wonderland nighttime outdoor atmosphere & 1st-person camera state
+  private winterSnowPoints: THREE.Points | null = null;
+  private winterSnowSpeeds: Float32Array | null = null;
+  private winterFrostMotes: THREE.Points | null = null;
+  private winterFrostSpeeds: Float32Array | null = null;
+  private winterCrystalSparkles: THREE.Points | null = null;
+  private winterIceCrystals: Array<{
+    mesh: THREE.Mesh;
+    sparkle: THREE.Sprite;
+    baseY: number;
+    phase: number;
+    spinSpeed: number;
+    bobAmp: number;
+    baseScale: number;
+  }> = [];
+  private snowflakeTex!: THREE.CanvasTexture;
+  private auroraMat: THREE.ShaderMaterial | null = null;
+  public fpYaw = 0;
+  public fpPitch = -0.04;
+  public readonly fpEyeHeight = 1.62;
+  private fpMoving = false;
+  private readonly xmasWinterDoorPos = new THREE.Vector3(7.55, 0, 0.0);
+  private readonly winterCabinDoorPos = new THREE.Vector3(0.0, 0, 10.25);
 
   public witchRoot = new THREE.Group();
   private witchModel: THREE.Object3D | null = null;
@@ -170,6 +215,9 @@ export class GameWorld {
   private gardenShopMeshes = new Map<string, THREE.Object3D>();
   private schoolShopMeshes = new Map<string, THREE.Object3D>();
   private castleShopMeshes = new Map<string, THREE.Object3D>();
+  private trophyPedestals = new Map<string, TrophyPedestalRuntime>();
+  private trophyDustPoints: THREE.Points | null = null;
+  private trophyDustSpeeds: Float32Array | null = null;
 
   // Castle King & Queen NPC runtime
   private kingMesh: THREE.Object3D | null = null;
@@ -221,12 +269,14 @@ export class GameWorld {
     this.onMonsterReveal = cb;
   }
 
-  // Playable bounds: home X [-7.3..14.1], school X [-7.7..7.7], castle X [-7.8..7.8], market X [-8.4..8.4], christmas X [-7.6..7.6]
+  // Playable bounds: home, school, castle, market, christmas, winter
   public readonly bounds = { minX: -7.3, maxX: 14.1, minZ: -5.6, maxZ: 5.5 };
   public readonly schoolBounds = { minX: -7.7, maxX: 7.7, minZ: -5.5, maxZ: 5.4 };
   public readonly castleBounds = { minX: -7.8, maxX: 7.8, minZ: -5.5, maxZ: 5.4 };
   public readonly marketBounds = { minX: -8.4, maxX: 8.4, minZ: -5.3, maxZ: 5.3 };
   public readonly christmasBounds = { minX: -7.6, maxX: 7.6, minZ: -5.0, maxZ: 5.2 };
+  public readonly winterBounds = { minX: -9.2, maxX: 9.2, minZ: -10.8, maxZ: 10.0 };
+  public readonly trophyBounds = { minX: -8.0, maxX: 8.0, minZ: -5.4, maxZ: 5.4 };
 
   constructor(private canvas: HTMLCanvasElement) {
     this.scene = new THREE.Scene();
@@ -247,11 +297,12 @@ export class GameWorld {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
 
-    // Create procedural magical sparkle/glow/ring textures once
+    // Create procedural magical sparkle/glow/ring/snowflake textures once
     this.sparkleTex = this.createSparkleTexture();
     this.glowTex = this.createGlowTexture();
     this.ringTex = this.createMagicRingTexture();
-    this.texturesToWarm.push(this.sparkleTex, this.glowTex, this.ringTex);
+    this.snowflakeTex = this.createSnowflakeTexture();
+    this.texturesToWarm.push(this.sparkleTex, this.glowTex, this.ringTex, this.snowflakeTex);
 
     for (let i = 0; i < this.magicColors.length; i++) {
       const c = this.magicColors[i];
@@ -314,15 +365,21 @@ export class GameWorld {
     this.castleEnvGroup.name = 'CastleEnvGroup';
     this.marketEnvGroup.name = 'MarketEnvGroup';
     this.christmasEnvGroup.name = 'ChristmasEnvGroup';
+    this.winterEnvGroup.name = 'WinterEnvGroup';
+    this.trophyEnvGroup.name = 'TrophyEnvGroup';
     this.schoolEnvGroup.visible = false;
     this.castleEnvGroup.visible = false;
     this.marketEnvGroup.visible = false;
     this.christmasEnvGroup.visible = false;
+    this.winterEnvGroup.visible = false;
+    this.trophyEnvGroup.visible = false;
     this.scene.add(this.homeEnvGroup);
     this.scene.add(this.schoolEnvGroup);
     this.scene.add(this.castleEnvGroup);
     this.scene.add(this.marketEnvGroup);
     this.scene.add(this.christmasEnvGroup);
+    this.scene.add(this.winterEnvGroup);
+    this.scene.add(this.trophyEnvGroup);
 
     // Permanent warm hearth light (intensity modulated so shader light counts stay constant)
     this.xmasHearthLight = new THREE.PointLight(0xff9c42, 0, 14, 1.8);
@@ -335,6 +392,8 @@ export class GameWorld {
     this.setupCastleEnvironmentShell();
     this.setupMarketEnvironmentShell();
     this.setupChristmasEnvironmentShell();
+    this.setupWinterEnvironmentShell();
+    this.setupTrophyEnvironmentShell();
 
     this.witchRoot.position.set(-1.2, 0, 2.2);
     this.scene.add(this.witchRoot);
@@ -393,6 +452,56 @@ export class GameWorld {
     }
     ctx.closePath();
     ctx.fill();
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  private createSnowflakeTexture(): THREE.CanvasTexture {
+    const size = 64;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext('2d')!;
+    const cx = size / 2;
+    const cy = size / 2;
+
+    // Soft frosty radial glow
+    const grad = ctx.createRadialGradient(cx, cy, 1, cx, cy, cx * 0.92);
+    grad.addColorStop(0, 'rgba(255,255,255,0.96)');
+    grad.addColorStop(0.32, 'rgba(225,244,255,0.72)');
+    grad.addColorStop(0.68, 'rgba(185,228,255,0.22)');
+    grad.addColorStop(1, 'rgba(185,228,255,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+
+    // Delicate 6-arm crystalline snowflake
+    ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 2.0;
+    const armLen = size * 0.36;
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3;
+      const dx = Math.cos(a);
+      const dy = Math.sin(a);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + dx * armLen, cy + dy * armLen);
+      ctx.stroke();
+
+      // Tiny crystal side branches
+      const bx = cx + dx * (armLen * 0.58);
+      const by = cy + dy * (armLen * 0.58);
+      const branchLen = armLen * 0.32;
+      for (const side of [-1, 1]) {
+        const ba = a + side * 0.62;
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(bx + Math.cos(ba) * branchLen, by + Math.sin(ba) * branchLen);
+        ctx.stroke();
+      }
+    }
 
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -1906,6 +2015,815 @@ export class GameWorld {
     this.snowPoints = new THREE.Points(snowGeo, snowMat);
     this.snowSpeeds = snowSpeeds;
     this.christmasEnvGroup.add(this.snowPoints);
+
+    // Glowing snowy garden doorway on the right parlor wall leading outside to Winter Wonderland!
+    const doorGroup = new THREE.Group();
+    doorGroup.position.set(8.22, 0, 0.0);
+    doorGroup.rotation.y = -Math.PI / 2;
+    const doorFrame = new THREE.Mesh(
+      new THREE.BoxGeometry(1.52, 2.38, 0.22),
+      new THREE.MeshStandardMaterial({ color: 0xf4f8ff, roughness: 0.45 })
+    );
+    doorFrame.position.set(0, 1.19, 0);
+    doorGroup.add(doorFrame);
+    const doorPortal = new THREE.Mesh(
+      new THREE.BoxGeometry(1.22, 2.12, 0.26),
+      new THREE.MeshStandardMaterial({
+        color: 0x3b78d8,
+        emissive: 0x4ca8ff,
+        emissiveIntensity: 0.95,
+        roughness: 0.2,
+      })
+    );
+    doorPortal.position.set(0, 1.12, 0);
+    doorGroup.add(doorPortal);
+    const doorSign = new THREE.Mesh(
+      new THREE.BoxGeometry(1.36, 0.22, 0.28),
+      new THREE.MeshStandardMaterial({ color: 0xf0be44, emissive: 0xd99b26, emissiveIntensity: 0.45, roughness: 0.3 })
+    );
+    doorSign.position.set(0, 2.42, 0.04);
+    doorGroup.add(doorSign);
+    doorGroup.userData.winterDoor = 'to_winter';
+    doorGroup.traverse((o) => {
+      o.userData.winterDoor = 'to_winter';
+    });
+    this.christmasEnvGroup.add(doorGroup);
+    this.clickableObjects.push(doorGroup);
+  }
+
+  private createSnowGroundTexture(): THREE.CanvasTexture {
+    const size = 256;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext('2d')!;
+    ctx.fillStyle = '#dceaff';
+    ctx.fillRect(0, 0, size, size);
+
+    // Soft snowdrift undulations & subtle frosty crystalline sparkles
+    for (let i = 0; i < 48; i++) {
+      const x = (i * 53) % size;
+      const y = (i * 97) % size;
+      const r = 18 + (i % 5) * 9;
+      const g = ctx.createRadialGradient(x, y, 2, x, y, r);
+      g.addColorStop(0, i % 2 === 0 ? 'rgba(255,255,255,0.48)' : 'rgba(182,208,245,0.34)');
+      g.addColorStop(1, 'rgba(220,234,255,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    for (let i = 0; i < 120; i++) {
+      const sx = (i * 71 + 19) % size;
+      const sy = (i * 113 + 37) % size;
+      ctx.fillRect(sx, sy, 2, 2);
+    }
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(14, 14);
+    this.texturesToWarm.push(tex);
+    return tex;
+  }
+
+  private setupWinterEnvironmentShell(): void {
+    const snowTex = this.createSnowGroundTexture();
+
+    // Expansive snowy nighttime outdoor courtyard ground
+    const ground = new THREE.Mesh(
+      new THREE.CircleGeometry(46, 48),
+      new THREE.MeshStandardMaterial({
+        map: snowTex,
+        color: 0xe6f2ff,
+        roughness: 0.72,
+        metalness: 0.04,
+      })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = 0;
+    ground.receiveShadow = true;
+    this.winterEnvGroup.add(ground);
+
+    // Winding warm cobblestone stepping path from the cozy cabin toward the central Christmas tree & golden star
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x8b9ab8, roughness: 0.78 });
+    const stonePathCoords: Array<[number, number, number]> = [
+      [0.0, 9.2, 0.72],
+      [0.25, 7.7, 0.65],
+      [-0.22, 6.2, 0.68],
+      [0.18, 4.7, 0.66],
+      [-0.18, 3.2, 0.64],
+      [0.12, 1.7, 0.68],
+      [-0.10, 0.2, 0.68],
+      [0.0, -1.4, 0.74],
+      [-2.2, -1.8, 0.56],
+      [2.2, -1.8, 0.56],
+      [-2.2, -5.8, 0.54],
+      [2.2, -5.8, 0.54],
+      [0.0, -7.2, 0.66],
+    ];
+    for (const [sx, sz, sr] of stonePathCoords) {
+      const stone = new THREE.Mesh(new THREE.CylinderGeometry(sr, sr * 1.06, 0.06, 12), stoneMat);
+      stone.position.set(sx, 0.02, sz);
+      stone.receiveShadow = true;
+      this.winterEnvGroup.add(stone);
+    }
+
+    // Soft glowing snowbanks around the outer perimeter of the clearing
+    const bankMat = new THREE.MeshStandardMaterial({ color: 0xdff0ff, roughness: 0.62 });
+    const bankCoords: Array<[number, number, number, number]> = [
+      [-11.5, -6.0, 3.4, 1.2],
+      [-11.8, 1.5, 3.2, 1.1],
+      [-10.2, 8.2, 3.0, 1.0],
+      [11.5, -6.0, 3.4, 1.2],
+      [11.8, 1.5, 3.2, 1.1],
+      [10.2, 8.2, 3.0, 1.0],
+      [-5.5, -13.2, 3.8, 1.35],
+      [5.5, -13.2, 3.8, 1.35],
+      [0.0, -14.0, 4.2, 1.5],
+    ];
+    for (const [bx, bz, br, bh] of bankCoords) {
+      const bank = new THREE.Mesh(new THREE.SphereGeometry(br, 16, 10), bankMat);
+      bank.scale.set(1.2, bh / br, 1.0);
+      bank.position.set(bx, -0.2, bz);
+      bank.receiveShadow = true;
+      this.winterEnvGroup.add(bank);
+    }
+
+    // Low rustic snow-topped wooden fence lining the snowy yard
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x5c3a22, roughness: 0.72 });
+    const postGeo = new THREE.BoxGeometry(0.18, 0.92, 0.18);
+    const addFenceSegment = (x1: number, z1: number, x2: number, z2: number) => {
+      const dx = x2 - x1;
+      const dz = z2 - z1;
+      const len = Math.hypot(dx, dz);
+      const ang = Math.atan2(dx, dz);
+      const midX = (x1 + x2) * 0.5;
+      const midZ = (z1 + z2) * 0.5;
+      for (const ry of [0.34, 0.68]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.10, len), woodMat);
+        rail.position.set(midX, ry, midZ);
+        rail.rotation.y = ang;
+        this.winterEnvGroup.add(rail);
+      }
+      const post = new THREE.Mesh(postGeo, woodMat);
+      post.position.set(x1, 0.46, z1);
+      this.winterEnvGroup.add(post);
+    };
+    const fencePts: Array<[number, number]> = [
+      [-9.8, 10.6],
+      [-9.8, 4.0],
+      [-9.8, -3.5],
+      [-9.8, -11.4],
+      [-4.0, -11.4],
+      [4.0, -11.4],
+      [9.8, -11.4],
+      [9.8, -3.5],
+      [9.8, 4.0],
+      [9.8, 10.6],
+    ];
+    for (let i = 0; i < fencePts.length - 1; i++) {
+      addFenceSegment(fencePts[i][0], fencePts[i][1], fencePts[i + 1][0], fencePts[i + 1][1]);
+    }
+
+    // Twinkling starry midnight dome (stars overhead)
+    const starCount = 340;
+    const starPos = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(0.18 + Math.random() * 0.82); // upper hemisphere
+      const rad = 42 + Math.random() * 6;
+      starPos[i * 3] = rad * Math.sin(phi) * Math.cos(theta);
+      starPos[i * 3 + 1] = rad * Math.cos(phi);
+      starPos[i * 3 + 2] = rad * Math.sin(phi) * Math.sin(theta);
+    }
+    const starGeo = new THREE.BufferGeometry();
+    starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+    const starMat = new THREE.PointsMaterial({
+      map: this.sparkleTex,
+      color: 0xfff5d6,
+      size: 0.72,
+      transparent: true,
+      opacity: 0.92,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    this.winterEnvGroup.add(new THREE.Points(starGeo, starMat));
+
+    // Luminous glowing Full Moon + soft halo in the northern night sky
+    const moonPos = new THREE.Vector3(-14, 18, -30);
+    const moonMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(2.4, 24, 18),
+      new THREE.MeshBasicMaterial({ color: 0xfff6d4 })
+    );
+    moonMesh.position.copy(moonPos);
+    this.winterEnvGroup.add(moonMesh);
+
+    const moonHalo = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: this.glowTex,
+        color: 0xcbe4ff,
+        transparent: true,
+        opacity: 0.65,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      })
+    );
+    moonHalo.position.copy(moonPos);
+    moonHalo.scale.set(13, 13, 1);
+    this.winterEnvGroup.add(moonHalo);
+
+    // Shimmering Aurora Borealis ribbons dancing across the northern sky
+    this.auroraMat = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      uniforms: {
+        uTime: { value: 0 },
+      },
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          vec3 p = position;
+          p.z += sin(uv.x * 10.0) * 1.6;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        varying vec2 vUv;
+        void main() {
+          float wave1 = sin(vUv.x * 14.0 + uTime * 0.75) * 0.5 + 0.5;
+          float wave2 = sin(vUv.x * 23.0 - uTime * 0.52 + vUv.y * 2.5) * 0.5 + 0.5;
+          float curtain = smoothstep(0.0, 0.35, vUv.y) * (1.0 - smoothstep(0.55, 1.0, vUv.y));
+          float edgeFade = smoothstep(0.0, 0.14, vUv.x) * (1.0 - smoothstep(0.86, 1.0, vUv.x));
+          vec3 colA = vec3(0.15, 0.95, 0.68);
+          vec3 colB = vec3(0.32, 0.62, 1.0);
+          vec3 colC = vec3(0.72, 0.34, 0.98);
+          vec3 col = mix(colA, colB, wave1);
+          col = mix(col, colC, smoothstep(0.45, 0.95, vUv.y) * 0.75);
+          float alpha = curtain * edgeFade * (0.24 + 0.36 * wave1 * wave2);
+          gl_FragColor = vec4(col, alpha);
+        }
+      `,
+    });
+    const auroraGeo = new THREE.PlaneGeometry(46, 9.5, 32, 4);
+    const aurora1 = new THREE.Mesh(auroraGeo, this.auroraMat);
+    aurora1.position.set(3, 16.5, -28);
+    aurora1.rotation.y = -0.15;
+    this.winterEnvGroup.add(aurora1);
+
+    const aurora2 = new THREE.Mesh(auroraGeo, this.auroraMat);
+    aurora2.position.set(-8, 19.2, -24);
+    aurora2.rotation.y = 0.32;
+    this.winterEnvGroup.add(aurora2);
+
+    // Gently falling 3D snow particles across the entire outdoor Winter Wonderland
+    const wSnowCount = 420;
+    const wSnowPos = new Float32Array(wSnowCount * 3);
+    const wSnowSpeeds = new Float32Array(wSnowCount);
+    for (let i = 0; i < wSnowCount; i++) {
+      wSnowPos[i * 3] = (Math.random() - 0.5) * 28;
+      wSnowPos[i * 3 + 1] = 0.2 + Math.random() * 12.2;
+      wSnowPos[i * 3 + 2] = (Math.random() - 0.5) * 28;
+      wSnowSpeeds[i] = 0.48 + Math.random() * 0.72;
+    }
+    const wSnowGeo = new THREE.BufferGeometry();
+    wSnowGeo.setAttribute('position', new THREE.BufferAttribute(wSnowPos, 3));
+    const wSnowMat = new THREE.PointsMaterial({
+      map: this.snowflakeTex,
+      color: 0xf4faff,
+      size: 0.28,
+      transparent: true,
+      opacity: 0.9,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    this.winterSnowPoints = new THREE.Points(wSnowGeo, wSnowMat);
+    this.winterSnowSpeeds = wSnowSpeeds;
+    this.winterEnvGroup.add(this.winterSnowPoints);
+
+    // Slow-drifting magical frost motes / diamond dust shimmering at eye level
+    const frostCount = 140;
+    const frostPos = new Float32Array(frostCount * 3);
+    const frostSpeeds = new Float32Array(frostCount);
+    for (let i = 0; i < frostCount; i++) {
+      frostPos[i * 3] = (Math.random() - 0.5) * 22;
+      frostPos[i * 3 + 1] = 0.35 + Math.random() * 6.5;
+      frostPos[i * 3 + 2] = (Math.random() - 0.5) * 22;
+      frostSpeeds[i] = 0.14 + Math.random() * 0.24;
+    }
+    const frostGeo = new THREE.BufferGeometry();
+    frostGeo.setAttribute('position', new THREE.BufferAttribute(frostPos, 3));
+    const frostMat = new THREE.PointsMaterial({
+      map: this.sparkleTex,
+      color: 0xb8f0ff,
+      size: 0.18,
+      transparent: true,
+      opacity: 0.72,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    this.winterFrostMotes = new THREE.Points(frostGeo, frostMat);
+    this.winterFrostSpeeds = frostSpeeds;
+    this.winterEnvGroup.add(this.winterFrostMotes);
+
+    // Sparkling 3D ice crystal clusters nestled along the snowbanks & floating prisms in the night air
+    const iceCrystalGeo = new THREE.OctahedronGeometry(0.2, 0);
+    const iceCrystalMat = new THREE.MeshStandardMaterial({
+      color: 0xc2f4ff,
+      emissive: 0x3ec8ff,
+      emissiveIntensity: 0.65,
+      roughness: 0.12,
+      metalness: 0.38,
+      transparent: true,
+      opacity: 0.88,
+    });
+    const iceAccentMat = new THREE.MeshStandardMaterial({
+      color: 0xe6fbff,
+      emissive: 0x70dcff,
+      emissiveIntensity: 0.85,
+      roughness: 0.08,
+      metalness: 0.42,
+      transparent: true,
+      opacity: 0.92,
+    });
+
+    const addCrystalSpire = (
+      x: number,
+      y: number,
+      z: number,
+      scaleX: number,
+      scaleY: number,
+      tiltX: number,
+      tiltZ: number,
+      floating: boolean,
+      phase: number
+    ) => {
+      const mesh = new THREE.Mesh(iceCrystalGeo, floating ? iceAccentMat : iceCrystalMat);
+      mesh.position.set(x, y, z);
+      mesh.scale.set(scaleX, scaleY, scaleX);
+      mesh.rotation.set(tiltX, phase, tiltZ);
+      this.winterEnvGroup.add(mesh);
+
+      const sparkle = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: this.sparkleTex,
+          color: floating ? 0xe0fcff : 0x9ceeff,
+          transparent: true,
+          opacity: 0.82,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+        })
+      );
+      sparkle.position.set(x, y + scaleY * 0.22, z);
+      const baseScale = floating ? 0.42 : 0.56;
+      sparkle.scale.set(baseScale, baseScale, 1);
+      this.winterEnvGroup.add(sparkle);
+
+      this.winterIceCrystals.push({
+        mesh,
+        sparkle,
+        baseY: y,
+        phase,
+        spinSpeed: floating ? 0.65 + (phase % 0.5) : 0.0,
+        bobAmp: floating ? 0.14 + (phase % 0.08) : 0.0,
+        baseScale,
+      });
+    };
+
+    // Grounded crystalline frost clusters framing the snowy perimeter & fence corners
+    const crystalClusterCoords: Array<[number, number]> = [
+      [-9.4, 8.6],
+      [9.4, 8.6],
+      [-9.5, 2.8],
+      [9.5, 2.8],
+      [-9.4, -3.2],
+      [9.4, -3.2],
+      [-9.2, -9.8],
+      [9.2, -9.8],
+      [-4.8, -11.0],
+      [4.8, -11.0],
+      [-6.8, 9.6],
+      [6.8, 9.6],
+    ];
+    crystalClusterCoords.forEach(([cx, cz], idx) => {
+      const p = idx * 0.85;
+      addCrystalSpire(cx, 0.38, cz, 0.85, 2.35, 0.08, -0.06, false, p);
+      addCrystalSpire(cx + 0.24, 0.24, cz - 0.18, 0.58, 1.55, -0.22, 0.24, false, p + 1.1);
+      addCrystalSpire(cx - 0.2, 0.22, cz + 0.16, 0.52, 1.35, 0.18, -0.26, false, p + 2.3);
+    });
+
+    // Gently hovering miniature ice crystals drifting in the starlit winter air
+    const floatingCrystalCoords: Array<[number, number, number]> = [
+      [-6.8, 2.4, 5.2],
+      [6.8, 2.7, 5.0],
+      [-7.6, 3.1, -0.8],
+      [7.6, 2.6, -1.2],
+      [-6.4, 3.4, -7.2],
+      [6.4, 3.0, -7.0],
+      [-2.8, 4.1, -9.2],
+      [2.8, 3.8, -9.0],
+      [0.0, 4.6, -5.8],
+      [-4.2, 3.2, 2.2],
+      [4.2, 3.5, 1.8],
+      [-8.2, 2.1, -5.4],
+      [8.2, 2.3, -5.0],
+      [0.0, 3.6, 6.4],
+    ];
+    floatingCrystalCoords.forEach(([fx, fy, fz], idx) => {
+      addCrystalSpire(fx, fy, fz, 0.42, 0.98, 0.25, 0.15, true, idx * 1.13);
+    });
+
+    // Shimmering snowdrift & crystal diamond glints across the yard
+    const glintCount = 110;
+    const glintPos = new Float32Array(glintCount * 3);
+    for (let i = 0; i < glintCount; i++) {
+      glintPos[i * 3] = (Math.random() - 0.5) * 21;
+      glintPos[i * 3 + 1] = 0.08 + Math.random() * 0.45;
+      glintPos[i * 3 + 2] = (Math.random() - 0.5) * 22;
+    }
+    const glintGeo = new THREE.BufferGeometry();
+    glintGeo.setAttribute('position', new THREE.BufferAttribute(glintPos, 3));
+    const glintMat = new THREE.PointsMaterial({
+      map: this.sparkleTex,
+      color: 0xd4f7ff,
+      size: 0.24,
+      transparent: true,
+      opacity: 0.68,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    this.winterCrystalSparkles = new THREE.Points(glintGeo, glintMat);
+    this.winterEnvGroup.add(this.winterCrystalSparkles);
+  }
+
+  private createTrophyMarbleTexture(): THREE.CanvasTexture {
+    const size = 256;
+    const c = document.createElement('canvas');
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext('2d')!;
+    const half = size / 2;
+
+    // Deep polished obsidian-indigo & midnight-plum luxury museum marble tiles
+    ctx.fillStyle = '#18142b';
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = '#251e42';
+    ctx.fillRect(0, 0, half, half);
+    ctx.fillRect(half, half, half, half);
+
+    // Subtle shimmering gold marble veining
+    ctx.strokeStyle = 'rgba(235, 192, 86, 0.22)';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.moveTo(8, 22);
+    ctx.quadraticCurveTo(64, 58, half - 10, 18);
+    ctx.moveTo(half + 14, half + 28);
+    ctx.quadraticCurveTo(half + 72, half + 86, size - 10, size - 22);
+    ctx.moveTo(half + 16, 42);
+    ctx.quadraticCurveTo(half + 68, 76, size - 14, half - 18);
+    ctx.moveTo(14, half + 46);
+    ctx.quadraticCurveTo(68, half + 92, half - 12, size - 18);
+    ctx.stroke();
+
+    // Crisp gilded inlay borders
+    ctx.strokeStyle = 'rgba(222, 174, 62, 0.62)';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(2, 2, half - 4, half - 4);
+    ctx.strokeRect(half + 2, 2, half - 4, half - 4);
+    ctx.strokeRect(2, half + 2, half - 4, half - 4);
+    ctx.strokeRect(half + 2, half + 2, half - 4, half - 4);
+
+    // Golden corner star-diamonds
+    ctx.fillStyle = '#f2c752';
+    const drawDiamond = (cx: number, cy: number, r: number) => {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - r);
+      ctx.lineTo(cx + r, cy);
+      ctx.lineTo(cx, cy + r);
+      ctx.lineTo(cx - r, cy);
+      ctx.closePath();
+      ctx.fill();
+    };
+    drawDiamond(half, half, 9);
+    drawDiamond(0, 0, 8);
+    drawDiamond(size, 0, 8);
+    drawDiamond(0, size, 8);
+    drawDiamond(size, size, 8);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(7, 5);
+    this.texturesToWarm.push(tex);
+    return tex;
+  }
+
+  private setupTrophyEnvironmentShell(): void {
+    const marbleTex = this.createTrophyMarbleTexture();
+
+    // 1. Dark Polished Obsidian & Gold-Inlaid Marble Gallery Floor
+    const floor = new THREE.Mesh(
+      new THREE.BoxGeometry(18.0, 0.24, 12.8),
+      new THREE.MeshStandardMaterial({
+        map: marbleTex,
+        roughness: 0.18,
+        metalness: 0.24,
+      })
+    );
+    floor.position.set(0, -0.12, 0);
+    floor.receiveShadow = true;
+    this.trophyEnvGroup.add(floor);
+
+    // Rich gallery materials
+    const goldMat = new THREE.MeshStandardMaterial({
+      color: 0xf0be3e,
+      roughness: 0.22,
+      metalness: 0.82,
+    });
+    const deepGoldMat = new THREE.MeshStandardMaterial({
+      color: 0xc68e22,
+      roughness: 0.28,
+      metalness: 0.72,
+    });
+    const darkMarbleMat = new THREE.MeshStandardMaterial({
+      color: 0x1a152e,
+      roughness: 0.22,
+      metalness: 0.18,
+    });
+    const navyVelvetMat = new THREE.MeshStandardMaterial({
+      color: 0x161d4a,
+      roughness: 0.82,
+    });
+    const crimsonVelvetMat = new THREE.MeshStandardMaterial({
+      color: 0x7a0d22,
+      roughness: 0.80,
+    });
+    const galleryWallMat = new THREE.MeshStandardMaterial({
+      color: 0x261d42,
+      roughness: 0.58,
+    });
+    const wainscotMat = new THREE.MeshStandardMaterial({
+      color: 0x341c14,
+      roughness: 0.44,
+    });
+    const warmGlowMat = new THREE.MeshStandardMaterial({
+      color: 0xfff0b0,
+      emissive: 0xffc848,
+      emissiveIntensity: 2.0,
+      roughness: 0.18,
+    });
+    const starGlassMat = new THREE.MeshStandardMaterial({
+      color: 0x182b66,
+      emissive: 0x2c4ea8,
+      emissiveIntensity: 1.05,
+      roughness: 0.18,
+    });
+
+    // 2. Royal Navy & Gold Gallery Carpet Runner leading from entrance to Center Dais
+    const runnerGold = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.022, 8.6), goldMat);
+    runnerGold.position.set(0, 0.011, 1.45);
+    runnerGold.receiveShadow = true;
+    this.trophyEnvGroup.add(runnerGold);
+
+    const runnerCore = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.028, 8.4), navyVelvetMat);
+    runnerCore.position.set(0, 0.014, 1.45);
+    runnerCore.receiveShadow = true;
+    this.trophyEnvGroup.add(runnerCore);
+
+    for (let mz = -0.2; mz <= 4.8; mz += 1.65) {
+      const starMed = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.032, 4), goldMat);
+      starMed.position.set(0, 0.017, mz);
+      this.trophyEnvGroup.add(starMed);
+      const starInner = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.035, 4), crimsonVelvetMat);
+      starInner.position.set(0, 0.018, mz);
+      this.trophyEnvGroup.add(starInner);
+    }
+
+    // 3. Grand 2-Step Circular Centerpiece Dais at (0, 0, -2.8) for the Golden Witch Trophy!
+    const dais1 = new THREE.Mesh(new THREE.CylinderGeometry(1.78, 1.88, 0.12, 24), darkMarbleMat);
+    dais1.position.set(0, 0.06, -2.8);
+    dais1.receiveShadow = true;
+    dais1.castShadow = true;
+    this.trophyEnvGroup.add(dais1);
+
+    const daisTrim1 = new THREE.Mesh(new THREE.TorusGeometry(1.80, 0.035, 8, 28), goldMat);
+    daisTrim1.rotation.x = Math.PI / 2;
+    daisTrim1.position.set(0, 0.12, -2.8);
+    this.trophyEnvGroup.add(daisTrim1);
+
+    const dais2 = new THREE.Mesh(new THREE.CylinderGeometry(1.36, 1.44, 0.11, 24), darkMarbleMat);
+    dais2.position.set(0, 0.175, -2.8);
+    dais2.receiveShadow = true;
+    dais2.castShadow = true;
+    this.trophyEnvGroup.add(dais2);
+
+    const daisTrim2 = new THREE.Mesh(new THREE.TorusGeometry(1.38, 0.032, 8, 28), goldMat);
+    daisTrim2.rotation.x = Math.PI / 2;
+    daisTrim2.position.set(0, 0.23, -2.8);
+    this.trophyEnvGroup.add(daisTrim2);
+
+    const daisVelvet = new THREE.Mesh(new THREE.CylinderGeometry(1.26, 1.26, 0.025, 24), crimsonVelvetMat);
+    daisVelvet.position.set(0, 0.235, -2.8);
+    daisVelvet.receiveShadow = true;
+    this.trophyEnvGroup.add(daisVelvet);
+
+    // 4. Museum Gallery Walls with Mahogany Wainscoting & Burnished Gold Moldings
+    const addGalleryWall = (w: number, h: number, d: number, x: number, z: number, tall = true) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), galleryWallMat);
+      m.position.set(x, h / 2, z);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      this.trophyEnvGroup.add(m);
+
+      const base = new THREE.Mesh(new THREE.BoxGeometry(w + 0.06, 0.18, d + 0.06), goldMat);
+      base.position.set(x, 0.09, z);
+      this.trophyEnvGroup.add(base);
+
+      if (tall && h > 1.2) {
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(w + 0.04, 1.05, d + 0.04), wainscotMat);
+        panel.position.set(x, 0.62, z);
+        panel.receiveShadow = true;
+        this.trophyEnvGroup.add(panel);
+
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(w + 0.09, 0.10, d + 0.09), goldMat);
+        rail.position.set(x, 1.15, z);
+        this.trophyEnvGroup.add(rail);
+
+        const crown = new THREE.Mesh(new THREE.BoxGeometry(w + 0.12, 0.20, d + 0.12), goldMat);
+        crown.position.set(x, h - 0.10, z);
+        this.trophyEnvGroup.add(crown);
+      }
+    };
+
+    addGalleryWall(18.2, 3.8, 0.32, 0, -6.4, true);
+    addGalleryWall(0.32, 3.8, 13.0, -9.0, 0, true);
+    addGalleryWall(0.32, 3.8, 13.0, 9.0, 0, true);
+    addGalleryWall(18.2, 0.28, 0.24, 0, 6.4, false);
+
+    // 5. Three Grand Arched Starlight Stained-Glass Windows on the Back Wall
+    const addGalleryWindow = (wx: number) => {
+      const win = new THREE.Group();
+      win.position.set(wx, 2.35, -6.22);
+
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(2.15, 1.95, 0.14), goldMat);
+      win.add(frame);
+      const pane = new THREE.Mesh(new THREE.BoxGeometry(1.88, 1.70, 0.16), starGlassMat);
+      win.add(pane);
+      const arch = new THREE.Mesh(new THREE.TorusGeometry(0.96, 0.09, 8, 20, Math.PI), goldMat);
+      arch.position.set(0, 0.92, 0.02);
+      win.add(arch);
+
+      // Glowing golden star emblem in center of window
+      const starCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), warmGlowMat);
+      starCore.scale.set(0.9, 1.35, 0.35);
+      starCore.position.set(0, 0.15, 0.10);
+      win.add(starCore);
+
+      // Mullions
+      win.add(new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.72, 0.18), goldMat));
+      win.add(new THREE.Mesh(new THREE.BoxGeometry(1.90, 0.06, 0.18), goldMat));
+      this.trophyEnvGroup.add(win);
+    };
+    addGalleryWindow(-5.4);
+    addGalleryWindow(0.0);
+    addGalleryWindow(5.4);
+
+    // 6. Fluted Gilded Columns & Warm Golden Wall Sconces framing the Gallery
+    const addGalleryPillar = (cx: number, cz: number, sconceDir: [number, number]) => {
+      const plinth = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.22, 0.58), darkMarbleMat);
+      plinth.position.set(cx, 0.11, cz);
+      this.trophyEnvGroup.add(plinth);
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.22, 3.1, 14), darkMarbleMat);
+      shaft.position.set(cx, 1.75, cz);
+      shaft.castShadow = true;
+      this.trophyEnvGroup.add(shaft);
+      for (const ry of [0.35, 3.25]) {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.04, 8, 16), goldMat);
+        ring.rotation.x = Math.PI / 2;
+        ring.position.set(cx, ry, cz);
+        this.trophyEnvGroup.add(ring);
+      }
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.18, 0.64), deepGoldMat);
+      cap.position.set(cx, 3.48, cz);
+      this.trophyEnvGroup.add(cap);
+
+      // Glowing golden wall sconce orb
+      const sx = cx + sconceDir[0] * 0.34;
+      const sz = cz + sconceDir[1] * 0.34;
+      const sconceCup = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.06, 0.18, 10), goldMat);
+      sconceCup.position.set(sx, 2.22, sz);
+      this.trophyEnvGroup.add(sconceCup);
+      const sconceOrb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), warmGlowMat);
+      sconceOrb.position.set(sx, 2.38, sz);
+      this.trophyEnvGroup.add(sconceOrb);
+    };
+
+    const pillarSpecs: Array<[number, number, [number, number]]> = [
+      [-8.6, -5.9, [0.7, 0.7]],
+      [-2.8, -6.0, [0, 1]],
+      [2.8, -6.0, [0, 1]],
+      [8.6, -5.9, [-0.7, 0.7]],
+      [-8.6, -0.4, [1, 0]],
+      [-8.6, 3.8, [1, 0]],
+      [8.6, -0.4, [-1, 0]],
+      [8.6, 3.8, [-1, 0]],
+    ];
+    for (const [px, pz, dir] of pillarSpecs) {
+      addGalleryPillar(px, pz, dir);
+    }
+
+    // 7. Brass Stanchions with Draped Crimson Velvet Ropes framing the Gallery Entrance & Dais
+    const addVelvetRopeSpan = (x1: number, z1: number, x2: number, z2: number) => {
+      for (const [px, pz] of [[x1, z1], [x2, z2]]) {
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 0.06, 12), goldMat);
+        base.position.set(px, 0.03, pz);
+        this.trophyEnvGroup.add(base);
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 0.86, 10), goldMat);
+        post.position.set(px, 0.46, pz);
+        this.trophyEnvGroup.add(post);
+        const ball = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 8), goldMat);
+        ball.position.set(px, 0.92, pz);
+        this.trophyEnvGroup.add(ball);
+      }
+      const pts: THREE.Vector3[] = [];
+      for (let i = 0; i <= 10; i++) {
+        const t = i / 10;
+        const x = x1 + (x2 - x1) * t;
+        const z = z1 + (z2 - z1) * t;
+        const y = 0.84 - Math.sin(t * Math.PI) * 0.24;
+        pts.push(new THREE.Vector3(x, y, z));
+      }
+      const ropeCurve = new THREE.CatmullRomCurve3(pts);
+      const ropeMesh = new THREE.Mesh(
+        new THREE.TubeGeometry(ropeCurve, 14, 0.034, 8, false),
+        crimsonVelvetMat
+      );
+      this.trophyEnvGroup.add(ropeMesh);
+    };
+
+    // Entrance gallery velvet ropes flanking the royal runner
+    addVelvetRopeSpan(-2.0, 5.4, -2.0, 3.8);
+    addVelvetRopeSpan(2.0, 5.4, 2.0, 3.8);
+    // Corner gallery ropes framing the grand hall
+    addVelvetRopeSpan(-8.1, 4.9, -6.2, 5.5);
+    addVelvetRopeSpan(8.1, 4.9, 6.2, 5.5);
+
+    // 8. Outer dark starry surround floor
+    const outerFloor = new THREE.Mesh(
+      new THREE.CircleGeometry(48, 32),
+      new THREE.MeshStandardMaterial({ color: 0x0c0a1c, roughness: 0.92 })
+    );
+    outerFloor.rotation.x = -Math.PI / 2;
+    outerFloor.position.y = -0.26;
+    this.trophyEnvGroup.add(outerFloor);
+
+    // 9. Ambient Golden Sparkle Dust drifting gently through the Trophy Hall spotlights!
+    const dustCount = 96;
+    const dustPos = new Float32Array(dustCount * 3);
+    const dustSpeeds = new Float32Array(dustCount);
+    for (let i = 0; i < dustCount; i++) {
+      dustPos[i * 3] = (Math.random() - 0.5) * 16.5;
+      dustPos[i * 3 + 1] = 0.35 + Math.random() * 4.4;
+      dustPos[i * 3 + 2] = (Math.random() - 0.5) * 11.2;
+      dustSpeeds[i] = 0.14 + Math.random() * 0.24;
+    }
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+    const dustMat = new THREE.PointsMaterial({
+      map: this.sparkleTex,
+      color: 0xffe68a,
+      size: 0.26,
+      transparent: true,
+      opacity: 0.72,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    this.trophyDustPoints = new THREE.Points(dustGeo, dustMat);
+    this.trophyDustSpeeds = dustSpeeds;
+    this.trophyEnvGroup.add(this.trophyDustPoints);
+  }
+
+  public isFirstPerson(): boolean {
+    return this.currentEnv === 'winter';
+  }
+
+  public rotateFirstPerson(dYaw: number, dPitch: number): void {
+    this.fpYaw += dYaw;
+    this.fpPitch = Math.max(-0.58, Math.min(0.65, this.fpPitch + dPitch));
+  }
+
+  public lookAtWorldPoint(x: number, y: number, z: number): void {
+    const dx = x - this.witchRoot.position.x;
+    const dy = y - this.fpEyeHeight;
+    const dz = z - this.witchRoot.position.z;
+    const horiz = Math.max(0.001, Math.hypot(dx, dz));
+    this.fpYaw = Math.atan2(-dx, -dz);
+    this.fpPitch = Math.max(-0.55, Math.min(0.55, Math.atan2(dy, horiz)));
   }
 
   public setEnvironment(env: WorldEnvId): void {
@@ -1914,14 +2832,104 @@ export class GameWorld {
     const isCastle = env === 'castle';
     const isMarket = env === 'market';
     const isChristmas = env === 'christmas';
+    const isWinter = env === 'winter';
+    const isTrophy = env === 'trophy';
     this.homeEnvGroup.visible = env === 'home';
     this.schoolEnvGroup.visible = isSchool;
     this.castleEnvGroup.visible = isCastle;
     this.marketEnvGroup.visible = isMarket;
     this.christmasEnvGroup.visible = isChristmas;
-    this.xmasHearthLight.intensity = isChristmas ? 3.2 : 0;
+    this.winterEnvGroup.visible = isWinter;
+    this.trophyEnvGroup.visible = isTrophy;
 
-    if (isChristmas) {
+    // Hide witch avatar in 1st-person Winter Wonderland; restore in all 3rd-person worlds
+    if (this.witchModel) {
+      this.witchModel.visible = !isWinter;
+    }
+
+    // Reuse xmasHearthLight cleanly without adding/removing scene lights
+    if (isTrophy) {
+      this.xmasHearthLight.position.set(0, 3.85, -2.4);
+      this.xmasHearthLight.color.setHex(0xffd678);
+      this.xmasHearthLight.intensity = 7.6;
+    } else if (isWinter) {
+      this.xmasHearthLight.position.set(0, 3.1, -4.6);
+      this.xmasHearthLight.color.setHex(0xffc966);
+      this.xmasHearthLight.intensity = 6.2;
+    } else if (isChristmas) {
+      this.xmasHearthLight.position.set(0, 1.35, -4.7);
+      this.xmasHearthLight.color.setHex(0xff9c42);
+      this.xmasHearthLight.intensity = 3.2;
+    } else {
+      this.xmasHearthLight.intensity = 0;
+    }
+
+    if (isTrophy) {
+      this.camera.fov = window.innerWidth < window.innerHeight ? 54 : 44;
+      this.camera.updateProjectionMatrix();
+      // Rich starry museum twilight sky & dramatic warm-gold spotlighting on dark marble
+      this.skyMat.uniforms.uZenith.value.set('#09081c');
+      this.skyMat.uniforms.uHorizon.value.set('#221846');
+      this.skyMat.uniforms.uGround.value.set('#0e0b20');
+      if (this.scene.fog instanceof THREE.Fog) {
+        this.scene.fog.color.setHex(0x161130);
+        this.scene.fog.near = 24;
+        this.scene.fog.far = 58;
+      }
+      this.hemiLight.color.setHex(0xd4c8ff);
+      this.hemiLight.groundColor.setHex(0x3a2a58);
+      this.hemiLight.intensity = 0.96;
+      this.sunLight.color.setHex(0xffe19c);
+      this.sunLight.intensity = 1.92;
+      this.rimLight.color.setHex(0x90ccff);
+      this.rimLight.intensity = 0.98;
+
+      // Repurpose flashlightSpotLight as an overhead museum master spotlight aimed at the Grand Center Dais!
+      this.flashlightGroup.visible = false;
+      this.flashlightSpotLight.color.setHex(0xffe69c);
+      this.flashlightSpotLight.position.set(0, 5.8, -0.4);
+      this.flashlightTarget.position.set(0, 1.15, -2.8);
+      this.flashlightTarget.updateMatrixWorld(true);
+      this.flashlightSpotLight.intensity = 48;
+
+      // Spawn witch at the south gallery runner looking straight toward the illuminated Trophy Dais (-Z)!
+      this.witchRoot.position.set(0.0, 0, 4.35);
+      this.witchFacingAngle = Math.PI;
+      this.witchRoot.rotation.y = this.witchFacingAngle;
+      this.cameraTarget.set(0.0, 0.7, 1.6);
+    } else if (isWinter) {
+      // Rich vibrant nighttime starry sky & crisp moonlight + warm golden lantern accents
+      this.skyMat.uniforms.uZenith.value.set('#070d2c');
+      this.skyMat.uniforms.uHorizon.value.set('#1e3672');
+      this.skyMat.uniforms.uGround.value.set('#b8d6f5');
+      if (this.scene.fog instanceof THREE.Fog) {
+        this.scene.fog.color.setHex(0x182b5c);
+        this.scene.fog.near = 22;
+        this.scene.fog.far = 56;
+      }
+      this.hemiLight.color.setHex(0x98c2ff);
+      this.hemiLight.groundColor.setHex(0x455a8a);
+      this.hemiLight.intensity = 1.32;
+      this.sunLight.color.setHex(0xd6e8ff);
+      this.sunLight.intensity = 1.72;
+      this.rimLight.color.setHex(0xffd28c);
+      this.rimLight.intensity = 0.85;
+
+      this.flashlightGroup.visible = false;
+      this.flashlightSpotLight.intensity = 0;
+
+      // Spawn at south lantern path looking straight down the glowing Winter Wonderland clearing (-Z)!
+      this.witchRoot.position.set(0.0, 0, 7.3);
+      this.fpYaw = 0;
+      this.fpPitch = -0.04;
+      this.camera.rotation.order = 'YXZ';
+      this.camera.position.set(0.0, this.fpEyeHeight, 7.3);
+      this.camera.rotation.set(this.fpPitch, this.fpYaw, 0);
+      this.camera.fov = window.innerWidth < window.innerHeight ? 66 : 60;
+      this.camera.updateProjectionMatrix();
+    } else if (isChristmas) {
+      this.camera.fov = window.innerWidth < window.innerHeight ? 54 : 44;
+      this.camera.updateProjectionMatrix();
       // Cozy snowy winter twilight sky & warm golden holiday parlor lighting
       this.skyMat.uniforms.uZenith.value.set('#0e1a3d');
       this.skyMat.uniforms.uHorizon.value.set('#3d5488');
@@ -1948,6 +2956,8 @@ export class GameWorld {
       this.witchRoot.rotation.y = this.witchFacingAngle;
       this.cameraTarget.set(0.0, 0.7, 1.0);
     } else if (isSchool) {
+      this.camera.fov = window.innerWidth < window.innerHeight ? 54 : 44;
+      this.camera.updateProjectionMatrix();
       this.skyMat.uniforms.uZenith.value.set('#070d24');
       this.skyMat.uniforms.uHorizon.value.set('#1a2852');
       this.skyMat.uniforms.uGround.value.set('#0e162a');
@@ -1974,6 +2984,8 @@ export class GameWorld {
       this.witchRoot.rotation.y = this.witchFacingAngle;
       this.cameraTarget.set(0.0, 0.7, 1.5);
     } else if (isCastle) {
+      this.camera.fov = window.innerWidth < window.innerHeight ? 54 : 44;
+      this.camera.updateProjectionMatrix();
       // Majestic golden-hour royal twilight sky & rich warm palace candlelight/sunlight
       this.skyMat.uniforms.uZenith.value.set('#231854');
       this.skyMat.uniforms.uHorizon.value.set('#e6a255');
@@ -2000,6 +3012,8 @@ export class GameWorld {
       this.witchRoot.rotation.y = this.witchFacingAngle;
       this.cameraTarget.set(0.0, 0.7, 1.2);
     } else if (isMarket) {
+      this.camera.fov = window.innerWidth < window.innerHeight ? 54 : 44;
+      this.camera.updateProjectionMatrix();
       // Cozy golden-afternoon magical town-square lighting
       this.skyMat.uniforms.uZenith.value.set('#59b4ff');
       this.skyMat.uniforms.uHorizon.value.set('#ffe7c2');
@@ -2026,6 +3040,8 @@ export class GameWorld {
       this.witchRoot.rotation.y = this.witchFacingAngle;
       this.cameraTarget.set(0.0, 0.7, 1.0);
     } else {
+      this.camera.fov = window.innerWidth < window.innerHeight ? 54 : 44;
+      this.camera.updateProjectionMatrix();
       this.skyMat.uniforms.uZenith.value.set('#6ec6ff');
       this.skyMat.uniforms.uHorizon.value.set('#fff1d6');
       this.skyMat.uniforms.uGround.value.set('#a6d99c');
@@ -2054,7 +3070,7 @@ export class GameWorld {
 
   public async loadAssets(): Promise<void> {
     const loader = new GLTFLoader();
-    const [witchGltf, monstersGltf, furnGltf, schoolGltf, marketGltf, castleGltf, christmasGltf] = await Promise.all([
+    const [witchGltf, monstersGltf, furnGltf, schoolGltf, marketGltf, castleGltf, christmasGltf, winterGltf, trophyGltf] = await Promise.all([
       loader.loadAsync('assets/models/witch.glb'),
       loader.loadAsync('assets/models/monsters.glb'),
       loader.loadAsync('assets/models/furniture_pack.glb'),
@@ -2062,6 +3078,8 @@ export class GameWorld {
       loader.loadAsync('assets/models/market_pack.glb'),
       loader.loadAsync('assets/models/castle_pack.glb'),
       loader.loadAsync('assets/models/christmas_pack.glb'),
+      loader.loadAsync('assets/models/winter_pack.glb'),
+      loader.loadAsync('assets/models/trophy_pack.glb'),
     ]);
 
     // 1. Setup Witch
@@ -2075,6 +3093,7 @@ export class GameWorld {
     this.wandArmPivot = this.witchModel.getObjectByName('WandArmPivot') ?? null;
     this.wandTipNode = this.witchModel.getObjectByName('WandStarCore') ?? null;
     this.hatPivot = this.witchModel.getObjectByName('HatPivot') ?? null;
+    this.witchModel.visible = this.currentEnv !== 'winter';
     this.witchRoot.add(this.witchModel);
     this.witchRoot.add(this.createContactShadow(0.48));
 
@@ -2131,7 +3150,7 @@ export class GameWorld {
       }
     }
 
-    // 3. Extract Furniture, School, Market, Castle, and Christmas Templates
+    // 3. Extract Furniture, School, Market, Castle, Christmas, and Winter Templates
     const extractTemplates = (rootScene: THREE.Group) => {
       for (const child of rootScene.children) {
         if (child.name === 'Witch_flashlight') continue;
@@ -2151,14 +3170,18 @@ export class GameWorld {
     extractTemplates(marketGltf.scene);
     extractTemplates(castleGltf.scene);
     extractTemplates(christmasGltf.scene);
+    extractTemplates(winterGltf.scene);
+    extractTemplates(trophyGltf.scene);
 
-    // 4. Place all Vocabulary Spots (Home, School, Castle, Christmas), Castle Royalty NPCs, Christmas Decor, and 3D Market Stalls
+    // 4. Place all Vocabulary Spots (Home, School, Castle, Christmas, Winter), Castle Royalty NPCs, Christmas/Winter Decor, Trophy Pedestals, and 3D Market Stalls
     this.populateVocabularySpots();
     this.populateCastleRoyalty();
     this.populateChristmasDecor();
+    this.populateWinterDecor();
+    this.populateTrophyPedestals();
     this.populateMarketStalls();
 
-    // 5. Pre-render 3D monster, royalty, & Christmas family thumbnails so UI modals open instantaneously
+    // 5. Pre-render 3D monster, royalty, Christmas family, Winter Wonderland, & Trophy thumbnails so UI modals open instantaneously
     for (const [speciesId, tpl] of this.monsterTemplates) {
       this.previewRenderer.renderPreview(tpl, `monster_${speciesId}`, { isMonster: true });
     }
@@ -2167,15 +3190,25 @@ export class GameWorld {
     const queenTpl = this.furnitureTemplates.get('Castle_queen');
     if (queenTpl) this.previewRenderer.renderPreview(queenTpl, 'furn_Castle_queen', { isMonster: true });
     for (const def of VOCAB_SPOTS) {
-      if (def.env === 'christmas') {
+      if (def.env === 'christmas' || def.env === 'winter') {
         const tpl = this.furnitureTemplates.get(def.modelName);
         if (tpl) {
-          this.previewRenderer.renderPreview(tpl, `furn_${def.modelName}`, { isMonster: true });
+          this.previewRenderer.renderPreview(tpl, `furn_${def.modelName}`, {
+            isMonster: def.env === 'christmas' || def.modelName === 'Winter_santa' || def.modelName === 'Winter_angel' || def.modelName === 'Winter_snowman',
+          });
+        }
+      }
+    }
+    for (const item of SHOP_ITEMS) {
+      if (item.category === 'trophy' && item.trophyModelName) {
+        const tpl = this.furnitureTemplates.get(item.trophyModelName);
+        if (tpl) {
+          this.previewRenderer.renderPreview(tpl, `furn_${item.trophyModelName}`);
         }
       }
     }
 
-    // 6. Warm up WebGL2 shaders (including pooled magic rings, halos, flashlight spotlight, castle, and christmas models)
+    // 6. Warm up WebGL2 shaders (including pooled magic rings, halos, flashlight spotlight, castle, christmas, and winter models)
     await warmupShaders({
       renderer: this.renderer,
       scene: this.scene,
@@ -2218,21 +3251,31 @@ export class GameWorld {
 
   private applyColorTintToObject(root: THREE.Object3D, colorTint: number, metallic = false): void {
     const tint = new THREE.Color(colorTint);
+    const tintMat = (src: THREE.Material): THREE.Material => {
+      if (!(src instanceof THREE.MeshStandardMaterial)) return src;
+      const mat = src.clone();
+      mat.map = null;
+      mat.color.copy(tint);
+      if (metallic) {
+        mat.metalness = 0.32;
+        mat.roughness = 0.26;
+        mat.emissive.copy(tint);
+        mat.emissiveIntensity = 0.22;
+      } else {
+        mat.roughness = Math.min(mat.roughness, 0.52);
+        mat.emissive.copy(tint);
+        mat.emissiveIntensity = colorTint === 0xffffff ? 0.14 : 0.08;
+      }
+      mat.needsUpdate = true;
+      return mat;
+    };
     root.traverse((obj) => {
-      if (obj instanceof THREE.Mesh && obj.material instanceof THREE.MeshStandardMaterial) {
-        const mat = obj.material.clone();
-        mat.color.copy(tint);
-        if (metallic) {
-          mat.metalness = 0.32;
-          mat.roughness = 0.26;
-          mat.emissive.copy(tint);
-          mat.emissiveIntensity = 0.22;
+      if (obj instanceof THREE.Mesh) {
+        if (Array.isArray(obj.material)) {
+          obj.material = obj.material.map(tintMat);
         } else {
-          mat.roughness = Math.min(mat.roughness, 0.52);
-          mat.emissive.copy(tint);
-          mat.emissiveIntensity = colorTint === 0xffffff ? 0.14 : 0.08;
+          obj.material = tintMat(obj.material);
         }
-        obj.material = mat;
       }
     });
   }
@@ -2250,7 +3293,9 @@ export class GameWorld {
             ? this.castleEnvGroup
             : def.env === 'christmas'
               ? this.christmasEnvGroup
-              : this.homeEnvGroup;
+              : def.env === 'winter'
+                ? this.winterEnvGroup
+                : this.homeEnvGroup;
       const tpl = this.furnitureTemplates.get(def.modelName);
       const furnGroup = tpl ? tpl.clone(true) : new THREE.Group();
       if (def.colorTint !== undefined) {
@@ -2259,6 +3304,9 @@ export class GameWorld {
       if (def.env === 'christmas') {
         furnGroup.scale.setScalar(1.06);
         furnGroup.add(this.createContactShadow(0.46));
+      } else if (def.env === 'winter') {
+        furnGroup.scale.setScalar(1.08);
+        furnGroup.add(this.createContactShadow(Math.max(0.55, def.colliderRadius * 0.9)));
       }
       furnGroup.position.set(def.position[0], def.position[1], def.position[2]);
       furnGroup.rotation.y = def.rotationY;
@@ -2269,42 +3317,45 @@ export class GameWorld {
       parentGroup.add(furnGroup);
       this.clickableObjects.push(furnGroup);
 
-      // Glowing magic indicator ring (visible when a monster hides here; or when a family member awaits a present)
+      // Glowing magic indicator ring (visible when a monster hides here; or for Christmas / Winter spots)
       const ringMat = new THREE.MeshBasicMaterial({
         color:
-          def.env === 'christmas'
-            ? 0xffcf48
-            : def.env === 'castle'
-              ? (def.colorTint ?? 0xffcf48)
-              : def.env === 'school'
-                ? 0xffe066
-                : 0xffcf48,
+          def.env === 'winter'
+            ? 0x5ce8ff
+            : def.env === 'christmas'
+              ? 0xffcf48
+              : def.env === 'castle'
+                ? (def.colorTint ?? 0xffcf48)
+                : def.env === 'school'
+                  ? 0xffe066
+                  : 0xffcf48,
         transparent: true,
         opacity: 0.9,
         depthWrite: false,
         side: THREE.DoubleSide,
       });
       const ringMesh = new THREE.Mesh(ringGeo, ringMat);
-      ringMesh.position.set(def.position[0], 0.05, def.position[2]);
-      ringMesh.visible = def.env === 'christmas';
+      ringMesh.position.set(def.position[0], 0.055, def.position[2]);
+      ringMesh.visible = def.env === 'christmas' || def.env === 'winter';
       parentGroup.add(ringMesh);
 
-      // Floating glowing magic diamond above active hiding spots / awaiting family members
+      // Floating glowing magic diamond above active hiding spots / awaiting family members / winter objects
       const orbMat = new THREE.MeshStandardMaterial({
-        color: 0xffcf48,
-        emissive: 0xffae00,
-        emissiveIntensity: def.env === 'school' ? 2.0 : 1.5,
+        color: def.env === 'winter' ? 0x70f0ff : 0xffcf48,
+        emissive: def.env === 'winter' ? 0x30c8ff : 0xffae00,
+        emissiveIntensity: def.env === 'school' || def.env === 'winter' ? 2.0 : 1.5,
         roughness: 0.2,
         transparent: true,
         opacity: 1.0,
       });
       const beaconOrb = new THREE.Mesh(orbGeo, orbMat);
+      const winterBeaconY = def.id === 'winter_tree' ? 3.95 : def.id === 'winter_star' || def.id === 'winter_bell' ? 2.65 : 2.35;
       beaconOrb.position.set(
-        def.env === 'christmas' ? def.position[0] : def.position[0] + def.peekOffset[0],
-        def.env === 'christmas' ? 1.88 : 1.55 + def.peekOffset[1],
-        def.env === 'christmas' ? def.position[2] : def.position[2] + def.peekOffset[2]
+        def.env === 'christmas' || def.env === 'winter' ? def.position[0] : def.position[0] + def.peekOffset[0],
+        def.env === 'winter' ? winterBeaconY : def.env === 'christmas' ? 1.88 : 1.55 + def.peekOffset[1],
+        def.env === 'christmas' || def.env === 'winter' ? def.position[2] : def.position[2] + def.peekOffset[2]
       );
-      beaconOrb.visible = def.env === 'christmas';
+      beaconOrb.visible = def.env === 'christmas' || def.env === 'winter';
       parentGroup.add(beaconOrb);
 
       // Monster peek anchor
@@ -2440,6 +3491,88 @@ export class GameWorld {
     }
   }
 
+  private populateWinterDecor(): void {
+    // 1. Warm golden glowing street lanterns lining the snowy winter yard
+    const lanternTpl = this.furnitureTemplates.get('Winter_lantern_post');
+    if (lanternTpl) {
+      const lanternCoords: Array<[number, number]> = [
+        [-2.4, 7.2],
+        [2.4, 7.2],
+        [-7.6, 5.2],
+        [7.6, 5.2],
+        [-7.8, -0.6],
+        [7.8, -0.6],
+        [-7.2, -7.8],
+        [7.2, -7.8],
+        [-2.8, -10.2],
+        [2.8, -10.2],
+      ];
+      for (const [lx, lz] of lanternCoords) {
+        const l = lanternTpl.clone(true);
+        l.position.set(lx, 0, lz);
+        this.winterEnvGroup.add(l);
+
+        // Soft warm additive glow halo around each lantern glass
+        const halo = new THREE.Sprite(
+          new THREE.SpriteMaterial({
+            map: this.glowTex,
+            color: 0xffd478,
+            transparent: true,
+            opacity: 0.62,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+          })
+        );
+        halo.position.set(lx, 2.84, lz);
+        halo.scale.set(2.1, 2.1, 1);
+        this.winterEnvGroup.add(halo);
+      }
+    }
+
+    // 2. Snow-laden pine trees framing the nighttime forest perimeter
+    const pineTpl = this.furnitureTemplates.get('Winter_pine_scenic');
+    if (pineTpl) {
+      const pinePlacements: Array<[number, number, number, number]> = [
+        [-12.2, -11.5, 1.35, 0.2],
+        [-7.5, -13.5, 1.45, 1.1],
+        [-2.6, -14.2, 1.5, 2.1],
+        [2.6, -14.2, 1.5, 0.7],
+        [7.5, -13.5, 1.45, 1.8],
+        [12.2, -11.5, 1.35, 2.6],
+        [-12.6, -5.0, 1.3, 0.4],
+        [-12.8, 1.5, 1.25, 1.5],
+        [-12.0, 7.8, 1.2, 2.2],
+        [12.6, -5.0, 1.3, 0.9],
+        [12.8, 1.5, 1.25, 2.0],
+        [12.0, 7.8, 1.2, 1.3],
+        [-7.2, 12.6, 1.25, 0.6],
+        [7.2, 12.6, 1.25, 1.9],
+      ];
+      for (const [px, pz, sc, ry] of pinePlacements) {
+        const p = pineTpl.clone(true);
+        p.position.set(px, 0, pz);
+        p.scale.setScalar(sc);
+        p.rotation.y = ry;
+        this.winterEnvGroup.add(p);
+      }
+    }
+
+    // 3. Cozy illuminated Winter Cabin behind spawn (click door to step back inside Christmas Party!)
+    const cabinTpl = this.furnitureTemplates.get('Winter_cabin');
+    if (cabinTpl) {
+      const cabin = cabinTpl.clone(true);
+      cabin.position.set(0, 0, 12.4);
+      cabin.rotation.y = Math.PI;
+      cabin.scale.setScalar(1.12);
+      cabin.userData.winterDoor = 'to_christmas';
+      cabin.traverse((o) => {
+        o.userData.winterDoor = 'to_christmas';
+      });
+      this.winterEnvGroup.add(cabin);
+      this.clickableObjects.push(cabin);
+    }
+  }
+
   private populateCastleRoyalty(): void {
     const throneTpl = this.furnitureTemplates.get('Castle_throne');
     if (throneTpl) {
@@ -2513,6 +3646,139 @@ export class GameWorld {
     this.royaltyBeaconOrb = new THREE.Mesh(orbGeo, orbMat);
     this.royaltyBeaconOrb.position.set(0, 2.35, -4.45);
     this.castleEnvGroup.add(this.royaltyBeaconOrb);
+  }
+
+  private populateTrophyPedestals(): void {
+    const pedTpl = this.furnitureTemplates.get('Trophy_pedestal');
+    const trophyItems = SHOP_ITEMS.filter(
+      (i) => i.category === 'trophy' && i.trophyModelName && i.trophyPosition
+    );
+
+    const brassMat = new THREE.MeshStandardMaterial({
+      color: 0xe8b840,
+      roughness: 0.24,
+      metalness: 0.82,
+    });
+    const bulbMat = new THREE.MeshStandardMaterial({
+      color: 0xfff6cc,
+      emissive: 0xffd260,
+      emissiveIntensity: 2.2,
+      roughness: 0.15,
+    });
+    const placeholderMat = new THREE.MeshStandardMaterial({
+      color: 0xffe082,
+      emissive: 0xd49b24,
+      emissiveIntensity: 0.55,
+      roughness: 0.25,
+      metalness: 0.65,
+      transparent: true,
+      opacity: 0.45,
+    });
+    const placeholderGeo = new THREE.OctahedronGeometry(0.16, 0);
+    const floorGlowGeo = new THREE.PlaneGeometry(2.6, 2.6);
+    floorGlowGeo.rotateX(-Math.PI / 2);
+
+    trophyItems.forEach((item, idx) => {
+      const [px, py, pz] = item.trophyPosition!;
+      const elevated = Boolean(item.trophyElevated);
+      const baseY = elevated ? 0.24 : 0.0;
+
+      const pedestalRoot = new THREE.Group();
+      pedestalRoot.position.set(px, py, pz);
+
+      // 1. Ornate Octagonal Dark-Marble & Gold Pedestal
+      if (pedTpl) {
+        const ped = pedTpl.clone(true);
+        ped.position.set(0, baseY, 0);
+        ped.rotation.y = item.trophyRotationY ?? 0;
+        if (elevated) ped.scale.set(1.16, 1.04, 1.16);
+        pedestalRoot.add(ped);
+      }
+
+      // 2. Soft Golden Floor Spotlight Pool around the Pedestal Base
+      const floorGlowMat = new THREE.MeshBasicMaterial({
+        map: this.glowTex,
+        color: elevated ? 0xffe484 : 0xffd470,
+        transparent: true,
+        opacity: 0.14,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const floorGlow = new THREE.Mesh(floorGlowGeo, floorGlowMat);
+      floorGlow.position.set(0, elevated ? 0.255 : 0.032, 0);
+      if (elevated) floorGlow.scale.setScalar(1.32);
+      pedestalRoot.add(floorGlow);
+
+      // 3. Overhead Brass Museum Spotlight Fixture & Volumetric Golden Light Beam Cone
+      const lampHeight = elevated ? 4.45 : 4.15;
+      const housing = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.17, 0.28, 12), brassMat);
+      housing.position.set(0, lampHeight, 0);
+      pedestalRoot.add(housing);
+      const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.04, 12), bulbMat);
+      lens.position.set(0, lampHeight - 0.14, 0);
+      pedestalRoot.add(lens);
+
+      const coneHeight = lampHeight - (baseY + 0.15);
+      const coneGeo = new THREE.ConeGeometry(elevated ? 1.48 : 1.18, coneHeight, 22, 1, true);
+      const coneMat = new THREE.MeshBasicMaterial({
+        color: elevated ? 0xffe896 : 0xffdf80,
+        transparent: true,
+        opacity: 0.04,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
+      const coneMesh = new THREE.Mesh(coneGeo, coneMat);
+      coneMesh.position.set(0, baseY + 0.15 + coneHeight * 0.5, 0);
+      pedestalRoot.add(coneMesh);
+
+      // 4. Trophy Anchor atop the Velvet Pad
+      const trophyAnchor = new THREE.Group();
+      trophyAnchor.position.set(0, baseY + (elevated ? 0.96 : 0.92), 0);
+      trophyAnchor.rotation.y = item.trophyRotationY ?? 0;
+      pedestalRoot.add(trophyAnchor);
+
+      // 5. Subtle Unowned Placeholder Star Emblem (hidden once purchased)
+      const placeholderMesh = new THREE.Mesh(placeholderGeo, placeholderMat);
+      placeholderMesh.position.set(0, 0.32, 0);
+      trophyAnchor.add(placeholderMesh);
+
+      // 6. Radiant Sparkle Halo behind Purchased Trophy
+      const haloMat = new THREE.SpriteMaterial({
+        map: this.glowTex,
+        color: elevated ? 0xffe880 : 0xffd978,
+        transparent: true,
+        opacity: 0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      const haloSprite = new THREE.Sprite(haloMat);
+      haloSprite.position.set(0, baseY + 1.55, 0);
+      haloSprite.scale.setScalar(elevated ? 2.45 : 1.95);
+      haloSprite.visible = false;
+      pedestalRoot.add(haloSprite);
+
+      this.trophyEnvGroup.add(pedestalRoot);
+
+      this.trophyPedestals.set(item.id, {
+        item,
+        pedestalRoot,
+        trophyAnchor,
+        trophyMesh: null,
+        placeholderMesh,
+        coneMat,
+        floorGlowMat,
+        haloSprite,
+        haloMat,
+        position: [px, py, pz],
+        colliderRadius: elevated ? 1.55 : 0.78,
+        orreryRing1: null,
+        orreryRing2: null,
+        floatPart: null,
+        floatBaseY: 0,
+        phase: idx * 0.85,
+      });
+    });
   }
 
   private populateMarketStalls(): void {
@@ -2589,6 +3855,10 @@ export class GameWorld {
       } else if (def.id === 'castle') {
         addSampleProp(stallRoot, 'Castle_crown', [0.0, 0.95, 0.04], 0.52, 0.2);
         addSampleProp(stallRoot, 'Decor_castle_statues', [1.52, 0, 0.05], 0.52, -0.3);
+      } else if (def.id === 'trophy') {
+        addSampleProp(stallRoot, 'Trophy_golden_witch', [0.0, 0.95, 0.02], 0.48, 0.12);
+        addSampleProp(stallRoot, 'Trophy_royal_crown', [-0.62, 0.95, 0.06], 0.52, 0.25);
+        addSampleProp(stallRoot, 'Trophy_diamond_owl', [0.62, 0.95, 0.06], 0.48, -0.25);
       }
 
       stallRoot.userData.stallId = def.id;
@@ -2771,7 +4041,7 @@ export class GameWorld {
     for (const a of activeList) activeMap.set(a.spotId, a.speciesId);
 
     for (const [spotId, spot] of this.spots) {
-      if (spot.def.env === 'christmas') continue;
+      if (spot.def.env === 'christmas' || spot.def.env === 'winter') continue;
       const targetSpecies = activeMap.get(spotId) ?? null;
       if (spot.activeSpecies === targetSpecies) continue;
 
@@ -2826,6 +4096,92 @@ export class GameWorld {
         spot.beaconOrb.visible = true;
       }
     }
+  }
+
+  public syncWinterProgress(
+    learnedIds: string[],
+    masteredIds: string[],
+    phase: 'learn' | 'spell'
+  ): void {
+    const learnedSet = new Set(learnedIds);
+    const masteredSet = new Set(masteredIds);
+    for (const spot of this.spots.values()) {
+      if (spot.def.env !== 'winter') continue;
+      const isLearned = learnedSet.has(spot.def.id);
+      const isMastered = masteredSet.has(spot.def.id);
+      spot.presentDelivered = phase === 'learn' ? isLearned : isMastered;
+
+      if (phase === 'learn') {
+        if (isLearned) {
+          spot.ringMat.color.setHex(0x38e8b0);
+          spot.ringMat.opacity = 0.42;
+          spot.ringMesh.visible = true;
+          spot.beaconOrb.visible = false;
+        } else {
+          spot.ringMat.color.setHex(0x5ce8ff);
+          spot.ringMat.opacity = 0.92;
+          spot.ringMesh.visible = true;
+          spot.orbMat.color.setHex(0x70f0ff);
+          spot.orbMat.emissive.setHex(0x30c8ff);
+          spot.beaconOrb.visible = true;
+        }
+      } else {
+        if (isMastered) {
+          spot.ringMat.color.setHex(0x38e8b0);
+          spot.ringMat.opacity = 0.44;
+          spot.ringMesh.visible = true;
+          spot.beaconOrb.visible = false;
+        } else {
+          spot.ringMat.color.setHex(0xffcf48);
+          spot.ringMat.opacity = 0.94;
+          spot.ringMesh.visible = true;
+          spot.orbMat.color.setHex(0xffe066);
+          spot.orbMat.emissive.setHex(0xffa820);
+          spot.beaconOrb.visible = true;
+        }
+      }
+    }
+  }
+
+  public triggerWinterInspectGlow(spotId: string): void {
+    const spot = this.spots.get(spotId);
+    if (!spot) return;
+    const pos = new THREE.Vector3(spot.def.position[0], 0.55, spot.def.position[2]);
+    this.spawnMagicBurst(pos, 18);
+    this.spawnExpandingRing(
+      new THREE.Vector3(spot.def.position[0], 0.14, spot.def.position[2]),
+      0x7cf2ff,
+      0.32,
+      2.05,
+      0.56,
+      0,
+      0.14,
+      2.4
+    );
+    this.spellBurstLight.position.set(pos.x, 1.45, pos.z);
+    this.spellBurstLight.intensity = 2.2;
+    this.spellBurstLightTimer = 0.48;
+  }
+
+  public triggerWinterCollectAnim(spotId: string): void {
+    const spot = this.spots.get(spotId);
+    if (!spot) return;
+    spot.happyAnimTimer = 1.65;
+    const pos = new THREE.Vector3(spot.def.position[0], 0.3, spot.def.position[2]);
+    this.spawnMagicBurst(pos, 34);
+    this.spawnExpandingRing(
+      new THREE.Vector3(spot.def.position[0], 0.12, spot.def.position[2]),
+      0xffe066,
+      0.4,
+      2.6,
+      0.78,
+      0,
+      0.16,
+      3.0
+    );
+    this.spellBurstLight.position.set(pos.x, 1.5, pos.z);
+    this.spellBurstLight.intensity = 3.2;
+    this.spellBurstLightTimer = 0.8;
   }
 
   public applyOwnedShopItems(ownedIds: string[]): void {
@@ -2931,6 +4287,51 @@ export class GameWorld {
             this.castleEnvGroup.add(clone);
             this.castleShopMeshes.set(item.id, clone);
           }
+        }
+      }
+    }
+
+    // Sync Trophy Hall pedestals (show/hide purchased luxury trophies & toggle dramatic spotlight intensity)
+    for (const [itemId, ped] of this.trophyPedestals) {
+      const owned = ownedSet.has(itemId);
+      if (owned) {
+        ped.placeholderMesh.visible = false;
+        ped.coneMat.opacity = ped.item.trophyElevated ? 0.19 : 0.145;
+        ped.floorGlowMat.opacity = ped.item.trophyElevated ? 0.65 : 0.50;
+        ped.haloSprite.visible = true;
+        ped.haloMat.opacity = ped.item.trophyElevated ? 0.56 : 0.44;
+        if (!ped.trophyMesh && ped.item.trophyModelName) {
+          const tpl = this.furnitureTemplates.get(ped.item.trophyModelName);
+          if (tpl) {
+            const clone = tpl.clone(true);
+            clone.scale.setScalar(ped.item.trophyScale ?? 1.0);
+            ped.trophyAnchor.add(clone);
+            ped.trophyMesh = clone;
+            ped.orreryRing1 = clone.getObjectByName('Orrery_Ring1') ?? null;
+            ped.orreryRing2 = clone.getObjectByName('Orrery_Ring2') ?? null;
+            const floatNode =
+              clone.getObjectByName('TrophyAnim_Float') ??
+              clone.getObjectByName('TrophyAnim_Crown') ??
+              clone.getObjectByName('TrophyAnim_Feather') ??
+              clone.getObjectByName('TrophyAnim_Grimoire') ??
+              clone.getObjectByName('TrophyAnim_Egg') ??
+              null;
+            ped.floatPart = floatNode;
+            ped.floatBaseY = floatNode ? floatNode.position.y : 0;
+          }
+        }
+      } else {
+        ped.placeholderMesh.visible = true;
+        ped.coneMat.opacity = 0.038;
+        ped.floorGlowMat.opacity = 0.14;
+        ped.haloSprite.visible = false;
+        ped.haloMat.opacity = 0;
+        if (ped.trophyMesh) {
+          ped.trophyAnchor.remove(ped.trophyMesh);
+          ped.trophyMesh = null;
+          ped.orreryRing1 = null;
+          ped.orreryRing2 = null;
+          ped.floatPart = null;
         }
       }
     }
@@ -3376,6 +4777,7 @@ export class GameWorld {
 
   public moveWitch(vx: number, vz: number, dt: number): void {
     const speed = Math.hypot(vx, vz);
+    this.fpMoving = speed > 0.01;
     const activeBounds =
       this.currentEnv === 'school'
         ? this.schoolBounds
@@ -3385,7 +4787,11 @@ export class GameWorld {
             ? this.marketBounds
             : this.currentEnv === 'christmas'
               ? this.christmasBounds
-              : this.bounds;
+              : this.currentEnv === 'winter'
+                ? this.winterBounds
+                : this.currentEnv === 'trophy'
+                  ? this.trophyBounds
+                  : this.bounds;
 
     if (speed > 0.01) {
       let nx = this.witchRoot.position.x + vx * dt;
@@ -3426,7 +4832,20 @@ export class GameWorld {
         }
       }
 
-      if (this.currentEnv === 'market') {
+      if (this.currentEnv === 'trophy') {
+        for (const ped of this.trophyPedestals.values()) {
+          const px = ped.position[0];
+          const pz = ped.position[2];
+          const dx = nx - px;
+          const dz = nz - pz;
+          const dist = Math.hypot(dx, dz);
+          const minDist = ped.colliderRadius + 0.34;
+          if (dist < minDist && dist > 0.001) {
+            nx = px + (dx / dist) * minDist;
+            nz = pz + (dz / dist) * minDist;
+          }
+        }
+      } else if (this.currentEnv === 'market') {
         // Collide against the 5 market stalls
         for (const stall of this.marketStalls.values()) {
           const sx = stall.def.position[0];
@@ -3542,15 +4961,34 @@ export class GameWorld {
     return best;
   }
 
+  public getNearWinterDoor(maxDist = 2.45): 'to_winter' | 'to_christmas' | null {
+    const wx = this.witchRoot.position.x;
+    const wz = this.witchRoot.position.z;
+    if (this.currentEnv === 'christmas') {
+      if (Math.hypot(wx - this.xmasWinterDoorPos.x, wz - this.xmasWinterDoorPos.z) < maxDist) {
+        return 'to_winter';
+      }
+    } else if (this.currentEnv === 'winter') {
+      if (Math.hypot(wx - this.winterCabinDoorPos.x, wz - this.winterCabinDoorPos.z) < maxDist) {
+        return 'to_christmas';
+      }
+    }
+    return null;
+  }
+
+  public getWinterDoorPosition(dir: 'to_winter' | 'to_christmas'): THREE.Vector3 {
+    return dir === 'to_winter' ? this.xmasWinterDoorPos.clone() : this.winterCabinDoorPos.clone();
+  }
+
   public findNearestActiveSpot(maxDist = 2.65): VocabSpotDef | null {
     if (this.currentEnv === 'market') return null;
     let best: VocabSpotDef | null = null;
-    let bestD = maxDist;
+    let bestD = this.currentEnv === 'winter' ? Math.max(maxDist, 3.25) : maxDist;
     const wx = this.witchRoot.position.x;
     const wz = this.witchRoot.position.z;
     for (const spot of this.spots.values()) {
       if (spot.def.env !== this.currentEnv) continue;
-      if (this.currentEnv !== 'christmas' && !spot.activeSpecies) continue;
+      if (this.currentEnv !== 'christmas' && this.currentEnv !== 'winter' && !spot.activeSpecies) continue;
       const d = Math.hypot(wx - spot.def.position[0], wz - spot.def.position[2]);
       if (d < bestD) {
         bestD = d;
@@ -3563,7 +5001,13 @@ export class GameWorld {
   public pickAtClientCoords(
     clientX: number,
     clientY: number
-  ): { spotId?: string; stallId?: MarketStallId; royalty?: boolean; groundPoint?: THREE.Vector3 } {
+  ): {
+    spotId?: string;
+    stallId?: MarketStallId;
+    royalty?: boolean;
+    winterDoor?: 'to_winter' | 'to_christmas';
+    groundPoint?: THREE.Vector3;
+  } {
     const rect = this.canvas.getBoundingClientRect();
     this.pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
     this.pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
@@ -3579,12 +5023,18 @@ export class GameWorld {
         if (this.currentEnv === 'castle' && cur.userData.royalty === true) {
           return { royalty: true };
         }
+        if (
+          (this.currentEnv === 'christmas' && cur.userData.winterDoor === 'to_winter') ||
+          (this.currentEnv === 'winter' && cur.userData.winterDoor === 'to_christmas')
+        ) {
+          return { winterDoor: cur.userData.winterDoor };
+        }
         if (this.currentEnv !== 'market' && typeof cur.userData.spotId === 'string') {
           const spot = this.spots.get(cur.userData.spotId);
           if (
             spot &&
             spot.def.env === this.currentEnv &&
-            (this.currentEnv === 'christmas' || spot.activeSpecies)
+            (this.currentEnv === 'christmas' || this.currentEnv === 'winter' || spot.activeSpecies)
           ) {
             return { spotId: cur.userData.spotId };
           }
@@ -3594,7 +5044,7 @@ export class GameWorld {
       }
     }
 
-    if (this.floorPlane) {
+    if (this.floorPlane && this.currentEnv !== 'winter') {
       const groundHits = this.raycaster.intersectObject(this.floorPlane, false);
       if (groundHits.length > 0) {
         return { groundPoint: groundHits[0].point.clone() };
@@ -4105,7 +5555,153 @@ export class GameWorld {
       }
     }
 
-    // 9. Smooth camera framing
+    // 8d. Animate Winter Wonderland (aurora borealis, falling snow, gentle star/crystal spins, beacons, & celebrations)
+    if (this.currentEnv === 'winter') {
+      if (this.auroraMat) {
+        this.auroraMat.uniforms.uTime.value = this.time;
+      }
+      this.xmasHearthLight.intensity = 6.0 + Math.sin(this.time * 3.2) * 0.45;
+
+      if (this.winterSnowPoints && this.winterSnowSpeeds) {
+        const posAttr = this.winterSnowPoints.geometry.getAttribute('position') as THREE.BufferAttribute;
+        const arr = posAttr.array as Float32Array;
+        const count = this.winterSnowSpeeds.length;
+        const breezeX = Math.sin(this.time * 0.25) * 0.18;
+        for (let i = 0; i < count; i++) {
+          let x = arr[i * 3] + (breezeX + Math.sin(this.time * 0.85 + i * 0.7) * 0.24) * dt;
+          let y = arr[i * 3 + 1] - this.winterSnowSpeeds[i] * dt;
+          let z = arr[i * 3 + 2] + Math.cos(this.time * 0.65 + i * 0.5) * 0.18 * dt;
+          if (y < 0.05) y = 12.2;
+          if (x > 14) x -= 28;
+          else if (x < -14) x += 28;
+          if (z > 14) z -= 28;
+          else if (z < -14) z += 28;
+          arr[i * 3] = x;
+          arr[i * 3 + 1] = y;
+          arr[i * 3 + 2] = z;
+        }
+        posAttr.needsUpdate = true;
+      }
+
+      if (this.winterFrostMotes && this.winterFrostSpeeds) {
+        const posAttr = this.winterFrostMotes.geometry.getAttribute('position') as THREE.BufferAttribute;
+        const arr = posAttr.array as Float32Array;
+        const count = this.winterFrostSpeeds.length;
+        for (let i = 0; i < count; i++) {
+          let y = arr[i * 3 + 1] - this.winterFrostSpeeds[i] * dt;
+          arr[i * 3] += Math.sin(this.time * 0.55 + i * 1.13) * 0.14 * dt;
+          arr[i * 3 + 2] += Math.cos(this.time * 0.48 + i * 0.91) * 0.12 * dt;
+          if (y < 0.2) y = 6.8;
+          arr[i * 3 + 1] = y;
+        }
+        posAttr.needsUpdate = true;
+        const frostMat = this.winterFrostMotes.material as THREE.PointsMaterial;
+        frostMat.opacity = 0.56 + Math.sin(this.time * 1.9) * 0.2;
+      }
+
+      if (this.winterCrystalSparkles) {
+        const glintMat = this.winterCrystalSparkles.material as THREE.PointsMaterial;
+        glintMat.opacity = 0.48 + Math.sin(this.time * 2.8) * 0.26;
+      }
+
+      for (const crystal of this.winterIceCrystals) {
+        if (crystal.spinSpeed > 0) {
+          crystal.mesh.rotation.y += crystal.spinSpeed * dt;
+          const bob = Math.sin(this.time * 1.45 + crystal.phase) * crystal.bobAmp;
+          crystal.mesh.position.y = crystal.baseY + bob;
+          crystal.sparkle.position.y = crystal.baseY + bob + 0.22;
+        }
+        const twinkle = 0.42 + 0.58 * (0.5 + 0.5 * Math.sin(this.time * 3.4 + crystal.phase * 2.1));
+        (crystal.sparkle.material as THREE.SpriteMaterial).opacity = twinkle;
+        const s = crystal.baseScale * (0.72 + twinkle * 0.48);
+        crystal.sparkle.scale.set(s, s, 1);
+      }
+
+      for (const spot of this.spots.values()) {
+        if (spot.def.env !== 'winter') continue;
+        if (spot.happyAnimTimer > 0) {
+          spot.happyAnimTimer = Math.max(0, spot.happyAnimTimer - dt);
+          const hp = 1 - spot.happyAnimTimer / 1.65;
+          spot.furnitureGroup.position.y = Math.abs(Math.sin(hp * Math.PI * 3.5)) * 0.34 * (1 - hp * 0.35);
+          spot.furnitureGroup.rotation.y = spot.def.rotationY + Math.sin(hp * Math.PI * 5) * 0.35;
+        } else {
+          spot.furnitureGroup.position.y = 0;
+          if (spot.def.id === 'winter_angel') {
+            spot.furnitureGroup.position.y = 0.08 + Math.sin(this.time * 2.4) * 0.07;
+          } else if (spot.def.id === 'winter_star') {
+            spot.furnitureGroup.rotation.y = spot.def.rotationY + this.time * 0.55;
+          } else if (spot.def.id === 'winter_bell') {
+            spot.furnitureGroup.rotation.z = Math.sin(this.time * 2.2) * 0.03;
+          }
+        }
+        const pulse = 0.94 + Math.sin(this.time * 3.6 + spot.def.position[0]) * 0.1;
+        spot.ringMesh.scale.set(pulse, pulse, 1);
+        if (spot.beaconOrb.visible) {
+          const baseY =
+            spot.def.id === 'winter_tree'
+              ? 3.95
+              : spot.def.id === 'winter_star' || spot.def.id === 'winter_bell'
+                ? 2.65
+                : 2.35;
+          spot.beaconOrb.position.y = baseY + Math.sin(this.time * 3.2 + spot.def.position[0]) * 0.14;
+          spot.beaconOrb.rotation.y = this.time * 2.1;
+        }
+      }
+    }
+
+    // 8e. Animate Trophy Hall (drifting golden sparkle dust, breathing spotlights, & animated luxury trophies!)
+    if (this.currentEnv === 'trophy') {
+      this.xmasHearthLight.intensity = 7.4 + Math.sin(this.time * 2.2) * 0.45;
+      this.flashlightSpotLight.intensity = 46 + Math.sin(this.time * 2.8) * 3.0;
+
+      if (this.trophyDustPoints && this.trophyDustSpeeds) {
+        const posAttr = this.trophyDustPoints.geometry.getAttribute('position') as THREE.BufferAttribute;
+        const arr = posAttr.array as Float32Array;
+        const count = this.trophyDustSpeeds.length;
+        for (let i = 0; i < count; i++) {
+          let y = arr[i * 3 + 1] + this.trophyDustSpeeds[i] * dt;
+          arr[i * 3] += Math.sin(this.time * 0.75 + i * 1.1) * 0.14 * dt;
+          arr[i * 3 + 2] += Math.cos(this.time * 0.65 + i * 0.9) * 0.12 * dt;
+          if (y > 4.6) y = 0.25;
+          arr[i * 3 + 1] = y;
+        }
+        posAttr.needsUpdate = true;
+        const dustMat = this.trophyDustPoints.material as THREE.PointsMaterial;
+        dustMat.opacity = 0.58 + Math.sin(this.time * 2.1) * 0.18;
+      }
+
+      for (const ped of this.trophyPedestals.values()) {
+        if (ped.trophyMesh) {
+          const shimmer = 0.9 + 0.1 * Math.sin(this.time * 2.6 + ped.phase);
+          ped.coneMat.opacity = (ped.item.trophyElevated ? 0.19 : 0.145) * shimmer;
+          ped.haloMat.opacity = (ped.item.trophyElevated ? 0.54 : 0.42) * shimmer;
+          const hs = (ped.item.trophyElevated ? 2.45 : 1.95) * (0.94 + 0.08 * Math.sin(this.time * 2.2 + ped.phase));
+          ped.haloSprite.scale.setScalar(hs);
+
+          if (ped.orreryRing1) {
+            ped.orreryRing1.rotation.y = this.time * 0.95;
+            ped.orreryRing1.rotation.x = Math.sin(this.time * 0.6) * 0.22;
+          }
+          if (ped.orreryRing2) {
+            ped.orreryRing2.rotation.y = -this.time * 1.45;
+            ped.orreryRing2.rotation.z = Math.cos(this.time * 0.8) * 0.25;
+          }
+          if (ped.floatPart) {
+            ped.floatPart.position.y = ped.floatBaseY + Math.sin(this.time * 2.4 + ped.phase) * 0.055;
+            if (ped.item.id === 'trophy_phoenix_feather' || ped.item.id === 'trophy_dragon_egg') {
+              ped.floatPart.rotation.y = this.time * 0.85 + ped.phase;
+            } else if (ped.item.id === 'trophy_royal_crown') {
+              ped.floatPart.rotation.y = Math.sin(this.time * 0.9 + ped.phase) * 0.24;
+            }
+          }
+        } else {
+          ped.placeholderMesh.rotation.y = this.time * 1.2 + ped.phase;
+          ped.placeholderMesh.position.y = 0.32 + Math.sin(this.time * 2.0 + ped.phase) * 0.06;
+        }
+      }
+    }
+
+    // 9. Smooth camera framing (1st-person eye-level in Winter Wonderland, 3rd-person storybook everywhere else)
     if (isTitleScreen) {
       const orbitAngle = Math.sin(this.time * 0.22) * 0.28;
       this.camera.position.set(
@@ -4114,12 +5710,22 @@ export class GameWorld {
         Math.cos(orbitAngle) * 11.8
       );
       this.camera.lookAt(0.2, 0.7, -0.8);
+    } else if (this.currentEnv === 'winter') {
+      const walkBob = this.fpMoving ? Math.sin(this.walkAnimTime * 1.15) * 0.055 : Math.sin(this.time * 1.6) * 0.012;
+      this.camera.position.set(
+        this.witchRoot.position.x,
+        this.fpEyeHeight + walkBob,
+        this.witchRoot.position.z
+      );
+      this.camera.rotation.order = 'YXZ';
+      this.camera.rotation.set(this.fpPitch, this.fpYaw, 0);
     } else {
       const maxCamX =
         this.currentEnv === 'school' ||
         this.currentEnv === 'castle' ||
         this.currentEnv === 'market' ||
-        this.currentEnv === 'christmas'
+        this.currentEnv === 'christmas' ||
+        this.currentEnv === 'trophy'
           ? 4.8
           : 11.4;
       const desiredTarget = new THREE.Vector3(
@@ -4146,7 +5752,11 @@ export class GameWorld {
     const w = window.innerWidth || 1280;
     const h = window.innerHeight || 720;
     this.camera.aspect = w / h;
-    this.camera.fov = w < h ? 54 : 44;
+    if (this.currentEnv === 'winter') {
+      this.camera.fov = w < h ? 66 : 60;
+    } else {
+      this.camera.fov = w < h ? 54 : 44;
+    }
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
   }
